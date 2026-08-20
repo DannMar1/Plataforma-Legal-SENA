@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="es" dir="ltr">
+
+    <head>
+        <!-- Metadatos esenciales: charset, viewport para responsividad, descripción y autor para SEO -->
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="Tarjeta de presentación personal de Autor ">
+        <meta name="author" content="Diana Rios">
+        <meta name="robots" content="index, follow">
+
+        <!-- Título de la pestaña del navegador e ícono de la página -->
+        <title>Diana Katherine Rios Solarte</title>
+        <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+        <base href="/" target="_self">
+
+        <!-- Reset básico de estilos: elimina márgenes y padding por defecto del navegador -->
+        <style type="text/css" media="screen">
+            *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            }
+        </style>
+    </head>
+
+    <body style="background-color: #f5f5f5; font-family: Arial, sans-serif;">
+
+        <!-- Contenedor raíz de toda la tarjeta: organiza el layout en columna vertical -->
+        <div id="app"
+        style="min-height:100vh;
+        display:flex;
+        flex-direction:column;
+        font-family:Arial, sans-serif;
+        background-color: #f5f5f5;">
+
+            <!-- Encabezado principal: muestra nombre, cargo y estado de disponibilidad del profesional -->
+            <header id="encabezado" class="cabecera-tarjeta" aria-label="Encabezado de la tarjeta personal"
+                    style="background-color:#1F4E79;
+                    color:#FFFFFF;
+                    padding:0 24px;
+                    height:64px;
+                    display:flex;
+                    align-items:center;
+                    justify-content:space-between;">
+
+                    <!-- Bloque de nombre y cargo del profesional -->
+                    <div id="peril-header" 
+                        style="display: flex;
+                        flex-direction:column;
+                        gap:2px;">
+                        
+                        <span id="nombre-header" style="font-size:20px; font-weight:bold;">Diana Rios</span>
+                        <span id="cargo-header" style="font-size:13px; opacity:0.8;">Desarrollador Web Junior</span>
+                        
+                    </div>
+
+                        <!-- Etiqueta de disponibilidad visible en el encabezado -->
+                        <span id="estado-header" style="font-size: 12px; background-color:rgba(255,255,255,0.15); padding:4px 10px; border-radius:20px;">Disponible para proyectos</span>
+            </header>
+        
+            <!-- Barra de navegación: enlaces internos que desplazan la página a cada sección -->
+            <nav id="navegacion" aria-label="Menu de navegacion de la tarjeta"
+                style="background-color:#163a5c;
+                    padding: 0 24px;
+                    height: 44px;
+                    display: flex;
+                    align-items: center">
+    
+                <a href="#sobre-mi" 
+                    style="color: #FFFFFF;
+                    text-decoration:none;
+                    padding:0 16px;
+                    height:44px;
+                    display:flex;
+                    align-items:center;
+                    cursor:pointer;">Sobre mí</a>
+
+                <a href="#habilidades" 
+                    style="color: #FFFFFF;
+                    text-decoration:none;
+                    padding:0 16px;
+                    height:44px;
+                    display:flex;
+                    align-items:center;
+                    cursor:pointer;">Habilidades</a>
+
+                <a href="#experencia" 
+                    style="color: #FFFFFF;
+                    text-decoration:none;
+                    padding:0 16px;
+                    height:44px;
+                    display:flex;
+                    align-items:center;
+                    cursor:pointer;">Experiencia</a>
+            
+                <a href="#contacto-rapido" 
+                    style="color: #FFFFFF;
+                    text-decoration:none;
+                    padding:0 16px;
+                    height:44px;
+                    display:flex;
+                    align-items:center;
+                    cursor:pointer;">Contacto</a>
+            </nav>
+        
+            <!-- Contenido principal de la tarjeta, centrado y con ancho máximo de 900px -->
+            <main id="contenido-principal"
+                style="flex:1;
+                max-width:900px;
+                margin:0 auto;
+                padding:32px 24px;
+                width:100%;">
+
+                <!-- Sección "Sobre mí": presenta el perfil, filosofía y datos técnicos del profesional -->
+                <section id="sobre-mi" class="bloque-seccion"
+                    style="background-color:#FFFFFF;
+                    border:1px solid #e5e5e5;
+                    border-radius:8px;
+                    box-shadow:0 2px 8px rgba(0,0,0,0.05);
+                    padding:30px;
+                    margin-bottom:24px;">
+
+                    <!-- Título visible de la sección con separador inferior -->
+                    <div id="titulo-sobre-mi" 
+                    style="font-size: 18px;
+                    font-weight:bold;
+                    color:#333333;
+                    margin-bottom:16px;
+                    padding-bottom:12px;
+                    border-bottom:2px solid #e5e5e5;">Sobre mí</div>
+
+                    <!-- Artículo con toda la información personal: nombre, perfil, filosofía y datos técnicos -->
+                    <article id="presentacion"
+                        style="font-size:15px;
+                        color:#555555;
+                        line-height: 1.7;
+                        text-align:justify">
+
+                        <!-- Nombre completo como título principal de la tarjeta -->
+                        <h1 style="font-size: 26px;
+                        font-weight: bold;
+                        color: #1F4E79;
+                        margin-bottom: 4px;
+                        line-height: 1.2;">Diana Katherine Rios Solarte</h1>
+
+                        <!-- Subtítulo con cargo y programa de formación actual -->
+                        <h2 style="font-size: 18px;
+                        font-weight: normal;
+                        color:#555555;
+                        margin-bottom: 20px;
+                        line-height: 1.3;">Desarrollador Web Junior 
+                            <small style="font-size: 13px;
+                            color: #888888;
+                            margin-left: 10px;">(en formación SENA ADSO)</small></h2>
+
+                            <!-- Párrafo de presentación con abreviaciones ADSO y SENA con tooltip -->
+                            <h3 style="font-size: 16px;
+                            font-weight: bold;
+                            color: #333333;
+                            margin-top: 20p;
+                            margin-bottom: 10px;">Perfil profesional</h3>
+
+                            <p style="text-align: justify;
+                            margin-bottom: 16px;"> Soy <strong style="color:#1F4E79">Diana Katherine Rios Solarte</strong>, desarrollador web junior apasionada por construir interfaces <em>limpias, accesibles y funcionales </em>para los usuarios. Actualmente curso el programa 
+                                <abbr title="Análisis y Desarrollo de Software"
+                                style="border-bottom: 1px dotted #1F4E79;
+                                cursor: help;
+                                color:#1F4E79">ADSO</abbr> en el 
+                                <abbr title="Servicio Nacional de Aprendizaje"  
+                                style="border-bottom: 1px dotted #1F4E79;
+                                cursor: help; 
+                                color:#1F4E79">SENA</abbr>. Mi objetivo es convertirme en un desarrollador 
+                                    <mark style="background-color: #FFF9C4;
+                                    color: #333333;
+                                    padding: 0 3px;
+                                    border-radius: 3px;">full-stack</mark> capaz de construir aplicaciones web completas.</p>
+
+                            <!-- Cita destacada de Tim Berners-Lee sobre accesibilidad web -->
+                            <h3 style="font-size: 16px;
+                            font-weight: bold;
+                            color: #333333;
+                            margin-top: 20p;
+                            margin-bottom: 10px;">Filosofía de trabajo</h3>
+
+                            <blockquote cite="https://www.w3.org/standards/" 
+                                style="border-left:4px solid #1F4E79; 
+                                padding:12px 20px; 
+                                margin:0 0 16px 0; 
+                                background-color:#F0F4F8; 
+                                border-radius:0 8px 8px 0; 
+                                font-style:italic; 
+                                color:#555555;">"El poder de la web está en su universalidad. El acceso para todos, independientemente de la discapacidad, es un aspecto esencial." — <cite style="font-style:normal; font-weight:bold; color:#1F4E79;">Tim Berners-Lee, W3C</cite></blockquote>
+                                
+                                <p>Como dice el principio del diseño web moderno: <q cite="https://www.w3.org/WAI/" style="font-style:italic; color:#555555;">diseñar para todos es diseñar mejor para cada uno</q></p>
+
+                            <!-- Datos de disponibilidad, versión del portafolio y fórmula de productividad -->
+                            <h3 style="font-size: 16px;
+                            font-weight: bold;
+                            color: #333333;
+                            margin-top: 20p;
+                            margin-bottom: 10px;">Datos de disponibilidad</h3>
+
+                                <p style="text-align:justify; 
+                                    margin-bottom:16px;">Disponible a partir del 
+                                    <time datetime="2025-07-01" 
+                                    style="font-weight:bold; 
+                                    color:#1F4E79;">1 de julio de 2025.</time> Verión del portafolio 1.0 
+                                    <sup style="font-size: 10px;
+                                    color: #888888;">beta</sup>. Fórmula de productividad: trabajo <sub style="font-size:10px; color:#888888;">enfocado</sub> , + descanso <sub style="font-size:10px; color:#888888;">intencional</sub> = resultados excepcionales</p>
+                                <p style="margin-bottom: 16px;"> <s style="color: #AAAAAA;">Tarifa anterior: $50.000/hora</s> &nbsp;·&nbsp; 
+                                    <u style="text-decoration-color: #1F4E79; 
+                                    text-underline-offset:3px;">Tarifa actual: a convenir según proyecto</u></p>
+
+                            <!-- Descripción técnica de cómo está construida la tarjeta, con ejemplos de código -->
+                            <h3 style="font-size: 16px;
+                            font-weight: bold;
+                            color: #333333;
+                            margin-top: 20p;
+                            margin-bottom: 10px;">Nota técnica del portafolio</h3>
+
+                                <p style="margin-bottom: 12px;">Esta tarjeta está construida con 
+                                    <code style="background-color: #F0F4F8;
+                                    color: #C55A11;
+                                    padding: 1px 5px;
+                                    border-radius: 4px;
+                                    font-family: monospace">HTML5</code> puro con estilos <code style="background-color: #F0F4F8;
+                                    color: #C55A11;
+                                    padding: 1px 5px;
+                                    border-radius: 4px;
+                                    font-family: monospace">inline</code>. Para abrir el archivo en el navegador desde VS Code, el aprendiz presiona 
+                                        <kbd style="background-color: #F5F5F5;
+                                        border: 1px solid #CCCCCC;
+                                        border-bottom: 2px solid #AAAAAA;
+                                        border-radius: 4px;
+                                        padding: 1px 6px;
+                                        font-family: monospace;
+                                        font-size: 13px">Ctrl</kbd> + <kbd style="background-color: #F5F5F5;
+                                        border: 1px solid #CCCCCC;
+                                        border-bottom: 2px solid #AAAAAA;
+                                        border-radius: 4px;
+                                        padding: 1px 6px;
+                                        font-family: monospace;
+                                        font-size: 13px">O</kbd> La variable activa es 
+                                            <var style="font-style:italic; 
+                                            color:#1F4E79; 
+                                            font-family:monospace;">version</var> = "1.0". El resultado esperado al ejecutar es: 
+                                                <samp style="background-color:#1E1E1E; 
+                                                color:#6A9955; 
+                                                padding:1px 6px; 
+                                                border-radius:4px; 
+                                                font-family:monospace; 
+                                                font-size:13px;">Tarjeta cargada correctamente</samp></p>
+                                
+                                <!-- Bloque de código visual que muestra la estructura base del HTML de la tarjeta -->
+                                <pre style="background-color:#1E1E1E; 
+                                color:#D4D4D4; 
+                                padding:16px 20px; 
+                                border-radius:8px; 
+                                font-family:monospace; 
+                                font-size:1 3px; 
+                                line-height:1.6; 
+                                overflow-x:auto; 
+                                margin-top:12px; 
+                                margin-bottom:16px;"><span style="color: #569CD6">&lt;!-- Estructura base de esta tarjeta --&gt;</span>
+<span style="color: #569CD6">&lt;html</span><span style="color:#70ccf7;"> lang</span>=<span style="color:#CE9178;">"es"</span><span style="color: #569CD6">&gt;</span>
+    <span style="color: #569CD6">&lt;head&gt;</span><span style="color:#6A9955;"> ... metadatos ... </span><span style="color: #569CD6">&lt;/head&gt;</span>
+    <span style="color: #569CD6">&lt;body&gt; </span><span style="color:#6A9955;"> ... contenido ... </span><span style="color: #569CD6">&lt;/body&gt;</span>
+<span style="color: #569CD6">&lt;/html&gt;</span>
+</pre>
+
+                        <!-- Convenciones de código del autor: idioma y estilo de nomenclatura -->
+                        <h4 style="font-size: 15px;
+                        font-weight: bold;
+                        color: #333333;
+                        margin-top: 20px;
+                        margin-bottom: 8px">Convenciones de escritura</h4>
+
+                        <!-- Ejemplo de texto en dirección RTL (derecha a izquierda) usando bdo -->
+                        <p style="text-align: justify;
+                        margin-bottom: 16px">El aprendiz escribe código en <b style="color:#333333;">inglés y español</b> indistintamente. Prefiere nombres de variables en <i style="color:#555555;">camelCase</i>. En documentos con texto árabe o hebreo la dirección del texto se puede invertir con bdo: <bdo dir="rtl" style="color:#1F4E79; font-weight:bold;">HTML y CSS</bdo> (texto escrito con bdo dir="rtl").
+                        </p>
+
+                        <!-- Lista de tecnologías que el profesional está aprendiendo activamente -->
+                        <h5 style="font-size: 14px;
+                        font-weight: bold;
+                        color: #555555;
+                        margin-top: 16px;
+                        margin-bottom: 6px">Tecnologías de aprendizaje activo</h5>
+
+                        <p style="margin-bottom:12px; color:#555555; font-size:14px;">HTML5 · CSS3 · JavaScript · Python · Flask · SQLite</p>
+
+                        <!-- Fecha de última actualización del portafolio -->
+                        <h6 style="font-size: 13px;
+                        font-weight: normal;
+                        color: #888888;
+                        margin-bottom: 0;
+                        font-style: italic;">Última actualización: <time datetime="2025-06" style="font-weight:bold;">Junio 2026</time></h6>
+                    </article>
+                </section>
+
+                <!-- Sección de habilidades: muestra las tecnologías dominadas como etiquetas visuales -->
+                <section id="habilidades" class="bloque-seccion"
+                    style="background-color:#FFFFFF;
+                    border:1px solid #e5e5e5;
+                    border-radius:8px;
+                    box-shadow:0 2px 8px rgba(0,0,0,0.05);
+                    padding:30px;
+                    margin-bottom:24px;">
+
+                    <div id="titulo-habilidades" 
+                    style="font-size: 18px;
+                    font-weight:bold;
+                    color:#333333;
+                    margin-bottom:16px;
+                    padding-bottom:12px;
+                    border-bottom:2px solid #e5e5e5;">Habilidades</div>
+
+                    <!-- Contenedor flex con etiquetas de cada habilidad técnica del profesional -->
+                    <div id="contenedor-habilidades" 
+                        style="display: flex;
+                        flex-wrap: wrap;
+                        gap:8px;
+                        margin-top:16px;">
+                        <span class="etiqueta-habilidad" 
+                            style="background-color:#e8f5e9;
+                            color:#2e7d32;
+                            border:1px solid #2e7d32;
+                            border-radius:20px;
+                            padding:4px 14px;
+                            font-size:13px;
+                            font-weight:500;">HTML5</span>
+                        <span class="etiqueta-habilidad" 
+                            style="background-color:#e8f5e9;
+                            color:#2e7d32;
+                            border:1px solid #2e7d32;
+                            border-radius:20px;
+                            padding:4px 14px;
+                            font-size:13px;
+                            font-weight:500;">CSS3</span>
+                        <span class="etiqueta-habilidad" 
+                            style="background-color:#e8f5e9;
+                            color:#2e7d32;
+                            border:1px solid #2e7d32;
+                            border-radius:20px;
+                            padding:4px 14px;
+                            font-size:13px;
+                            font-weight:500;">JavaScript</span>
+                        <span class="etiqueta-habilidad" 
+                            style="background-color:#e8f5e9;
+                            color:#2e7d32;
+                            border:1px solid #2e7d32;
+                            border-radius:20px;
+                            padding:4px 14px;
+                            font-size:13px;
+                            font-weight:500;">Python</span>
+                        <span class="etiqueta-habilidad" 
+                            style="background-color:#e8f5e9;
+                            color:#2e7d32;
+                            border:1px solid #2e7d32;
+                            border-radius:20px;
+                            padding:4px 14px;
+                            font-size:13px;
+                            font-weight:500;">Flask</span>
+                    </div>
+                </section>
+
+                <!-- Sección de experiencia laboral: tabla con empresa, cargo, período y descripción de cada rol -->
+                <section id="experiencia" class="bloque-seccion" 
+                    style="background-color:#FFFFFF;
+                    border:1px solid #e5e5e5;
+                    border-radius:8px;
+                    box-shadow:0 2px 8px rgba(0,0,0,0.05);
+                    padding:30px;
+                    margin-bottom:24px;">
+
+                    <div id="titulo-experiencia"
+                        style="font-size:18px;
+                        font-weight:bold;
+                        color:#333333;
+                        margin-bottom:16px;
+                        padding-bottom:12px;
+                        border-bottom:2px solid #e5e5e5;">Experiencia Laboral</div>
+
+                    <!-- Tabla del historial profesional con encabezados, filas alternadas y pie de tabla -->
+                    <table id="tabla-experiencia"
+                        style="width: 100%;
+                        border-collapse:collapse;
+                        font-size:14px;">
+                    
+                    <caption style="font-size: 13px;
+                        color:#555555;
+                        margin-bottom:12px;
+                        text-align:left;
+                        font-style:italic;">Historial de experiencia profesional</caption>
+
+                    <!-- Encabezados de columna de la tabla -->
+                    <thead>
+                        <tr>
+                            <th scope="col" 
+                            style="background-color: #ebf2fa;
+                            color:#1F4E79;
+                            font-weight:bold;
+                            padding:12px 16px;
+                            text-align:left;
+                            border-bottom:2px solid #1f4e79">
+                            Empresa</th>
+                            <th scope="col" 
+                            style="background-color: #ebf2fa;
+                            color:#1F4E79;
+                            font-weight:bold;
+                            padding:12px 16px;
+                            text-align:left;
+                            border-bottom:2px solid #1f4e79">
+                            Cargo</th>
+                            <th scope="col" 
+                            style="background-color: #ebf2fa;
+                            color:#1F4E79;
+                            font-weight:bold;
+                            padding:12px 16px;
+                            text-align:left;
+                            border-bottom:2px solid #1f4e79">
+                            Período</th>
+                            <th scope="col" 
+                            style="background-color: #ebf2fa;
+                            color:#1F4E79;
+                            font-weight:bold;
+                            padding:12px 16px;
+                            text-align:left;
+                            border-bottom:2px solid #1f4e79">
+                            Descripción</th>
+                        </tr>
+                    </thead>
+
+                    <!-- Filas de datos con fondo alternado para facilitar la lectura -->
+                    <tbody>
+                        <tr style="background-color: #f8fafc;">
+                            <td style="padding: 12px 16px;
+                                color:#555555;
+                                border-bottom:1px solid #e5e5e5;
+                                vertical-align:top;
+                                font-weight:bold;
+                                color:#333333">Agencia digital XYZ
+                            </td>
+                            <td style="padding: 12px 16px;
+                                color:#555555;
+                                border-bottom:1px solid #e5e5e5;
+                                vertical-align:top;">Desarrollador web junior
+                            </td>
+                            <td style="padding: 12px 16px;
+                                color:#555555;
+                                border-bottom:1px solid #e5e5e5;
+                                vertical-align:top;">Ene 2024 - Presente
+                            </td>
+                            <td style="padding: 12px 16px;
+                                color:#555555;
+                                border-bottom:1px solid #e5e5e5;
+                                vertical-align:top;">Desarrollo de interfaces web con HTML5, CSS3 y JavaScript vanilla.
+                            </td>
+                        </tr>
+                        <tr style="background-color: #FFFFFF;">
+                            <td style="padding: 12px 16px;
+                                color:#555555;
+                                border-bottom:1px solid #e5e5e5;
+                                vertical-align:top;
+                                font-weight:bold;
+                                color:#333333">Empresa ABC Ltda. 
+                            </td>
+                            <td style="padding: 12px 16px;
+                                color:#555555;
+                                border-bottom:1px solid #e5e5e5;
+                                vertical-align:top;">Practicante de Sistemas
+                            </td>
+                            <td style="padding: 12px 16px;
+                                color:#555555;
+                                border-bottom:1px solid #e5e5e5;
+                                vertical-align:top;">Jul 2023 – Dic 2023
+                            </td>
+                            <td style="padding: 12px 16px;
+                                color:#555555;
+                                border-bottom:1px solid #e5e5e5;
+                                vertical-align:top;">Apoyo en soporte técnico y documentación de procesos internos.
+                            </td>
+                        </tr>
+                        <tr style="background-color: #f8fafc;">
+                            <td style="padding: 12px 16px;
+                                color:#555555;
+                                border-bottom:1px solid #e5e5e5;
+                                vertical-align:top;
+                                font-weight:bold;
+                                color:#333333">Freelance Independiente
+                            </td>
+                            <td style="padding: 12px 16px;
+                                color:#555555;
+                                border-bottom:1px solid #e5e5e5;
+                                vertical-align:top;">Desarrollador Frontend
+                            </td>
+                            <td style="padding: 12px 16px;
+                                color:#555555;
+                                border-bottom:1px solid #e5e5e5;
+                                vertical-align:top;">Mar 2023 - Jun 2023
+                            </td>
+                            <td style="padding: 12px 16px;
+                                color:#555555;
+                                border-bottom:1px solid #e5e5e5;
+                                vertical-align:top;">Diseño y desarrollo de sitios web estáticos para clientes locales.
+                            </td>
+                        </tr>
+                    </tbody>
+
+                    <!-- Pie de tabla con conteo total de experiencias registradas -->
+                    <tfoot style="background-color: #f5f5f5;">
+                        <td colspan="4"
+                            style="padding: 10px 16px;
+                            color:#555555;
+                            font-size:13px;
+                            font-style:italic;
+                            border-top:1px solid #e5e5e5;">Total: 3 experiencias registradas - actualizado en 2026
+                        </td>
+                    </tfoot>
+                    </table>
+                </section>
+
+                <!-- Panel lateral de contacto: muestra correo electrónico y número telefónico del profesional -->
+                <aside id="contacto-rapido" aria-label="Panel de contacto rápido"
+                style="background-color: #ffffff;
+                border: 1px solid #e5e5e5;
+                border-radius: 8px;
+                border-left: 4px solid #1f4e79;
+                padding: 20px;
+                margin-bottom: 24px;">
+            
+                <div id="titulo-contacto"
+                    style="font-size: 18px;
+                        font-weight:bold;
+                        color: #333333;
+                        margin-bottom: 16px;
+                        padding-bottom: 12px;
+                    border-bottom: 2px solid #E5E5E5">Contacto</div>
+                
+                <!-- Fila de correo electrónico con ícono y dirección -->
+                <div id="fila-contacto-correo"
+                    style="display:flex;
+                    align-items:center;
+                    gap: 10px;
+                    margin-bottom: 10px">
+
+                    <span class="icono-contacto"
+                        style="font-size: 16px;">✉</span>
+
+                    <span class="dato-contacto"
+                        style="font-size: 14px;
+                        color: #555555">correo@gmail.com</span>
+                </div>
+
+                <!-- Fila de teléfono con ícono y número de contacto -->
+                <div id="fila-contacto-telefono"
+                    style="display:flex;
+                    align-items:center;
+                    gap: 10px;
+                    margin-bottom: 10px;">
+
+                    <span class="icono-contacto"
+                        style="font-size: 16px">☎</span>
+
+                    <span class="dato-contacto"
+                        style="font-size: 14px;
+                        color: #555555">+57 333 333 3333</span>
+                </div>
+            
+            </aside>
+
+                <!-- Acordeón desplegable que responde si el profesional acepta proyectos freelance -->
+                <details id="pregunta-freelance" open 
+                        style="background-color: #f0f4f8;
+                        border:1px solid #e5e5e5;
+                        border-radius:8px;
+                        padding:20px;
+                        margin-bottom:24px;">
+                        
+                    <summary class="titulo-pregunta"
+                            style="font-weight:bold;
+                            color:#1f4e79;
+                            cursor:pointer;
+                            font-size:15px;">
+                        ¿Está disponible para proyectos freelance?
+                    </summary>
+
+                    <p style="margin-top: 12px; color:#555555; font-size:14px; line-height:1.6">Sí, estoy disponible para proyectos de corto y mediano plazo. Contácteme para más información.</p>
+                </details>
+
+                    <!-- Banner verde de disponibilidad: confirma que el profesional está activo para nuevos proyectos -->
+                    <div id="mensaje-disponibilidad" 
+                    style="background-color: #e8f5e9; 
+                    border:1px solid #2e7d32;
+                    border-left:4px solid #2e7d32;
+                    border-radius:8px;
+                    padding:16px 20px;
+                    display:flex;
+                    align-items:center;
+                    gap:12px;">
+                
+                    <span id="icono-disponibilidad" 
+                        style="font-size:14px;
+                        color:#000000;
+                        font-weight:500;">✔</span>
+
+                    <span id="texto-disponibilidad" 
+                        style="font-size: 14px;
+                        color: #2e7d32;
+                        font-weight: 500;">Este profesional está disponible para nuevos proyectos a partir de julio 2025.</span>
+                </div>
+
+            </main>
+
+            <!-- Pie de página con copyright y versión del portafolio -->
+            <footer id="pie-pagina" 
+                    style="background-color:#1F4E79;
+                    color:#FFFFFF;
+                    padding:20px 24px;
+                    display:flex;
+                    justify-content:space-between;
+                    align-items:center;
+                    font-size:13px;">
+            
+                <span>&copy; 2026 Diana Rios -Todos los derechos reservados</span>
+                <span>Tarjeta Personal v1.0</span>
+            </footer>
+        </div>
+    </body>
+</html>

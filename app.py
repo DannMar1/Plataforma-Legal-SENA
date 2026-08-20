@@ -106,6 +106,60 @@ def privacidad():
     return render_template('privacidad.html')
 
 # ==============================================================
+# RUTA: TÉRMINOS Y CONDICIONES (LEGAL)
+# ==============================================================
+
+"""
+Elemento: Decorador de enrutamiento en Flask
+Comentario Técnico: Asocia la URL '/terminos-y-condiciones' con la función inmediatamente
+inferior en el archivo, permitiendo que el servidor responda a solicitudes HTTP
+dirigidas a esa ruta específica.
+
+Función Técnica: Registrar en el sistema de enrutamiento de Flask una nueva ruta accesible
+mediante método GET (por defecto), habilitando la visualización de la 
+página de Términos y Condiciones.
+
+Rol Arquitectónico: Punto de entrada (endpoint) dentro de la capa de presentación web
+(Controller Layer en patrón MVC ligerp de Flask).
+
+Diccionario:
+- @       | Símbolo de decorador | Modifica o amplia el comportamiento de una función.
+- app     | Instancia Flask | Objeto principal de la aplicación web.
+- route() | Método | Registra una URL dentro del sistema de enrutamiento. 
+- '/terminos-y-condiciones' | Endpoint | Ruta pública accesible desde el navegador.
+- GET     | Método HTTP implicito | Tipo de solicitud permitida por defecto.
+"""
+@app.route('/terminos-y-condiciones')
+
+# Elemento: Función controladora (Endpoint Handler)
+# Comentario Técnico: Maneja la solicitud HTTP para la ruta de términos y condiciones.
+# Función Técnica: Retornar la vista HTML correspondiente al documento legal.
+# Rol Arquitectónco: Controlador dentro del patrón MVC de Flask.
+# Diccionario: 
+    # - def: Palabra reservada para definir funciones.
+    # - terminos: Nombre interno del endpoint.
+    # - (): Indica que no recibe parámetros.
+    # - ; : Inicia el bloque de código.
+def terminos():
+    """ 
+    Elemento: Instrucción de retorno de vista (Renderización de plantilla)
+
+    Comentario Técnico: Invoca el motor de plantillas Jinja2 integrado en Flask para generar
+    dinámicamente el HTML basado en el archivo 'terminos.html'.
+
+    Función Técnica: Construir la respuesta HTTP tipo text/html que será enviada al navegador del usuario.
+
+    Rol Arquitectónico: Capa de Vista (View Layer) dentro del patrón MVC ligero implementado en Flask.
+
+    Diccionario:
+    - return            | Palabra reservada | Devuelve un valor como respuesta de la función.
+    - render_template() | Función Flask | Procesa y renderiza una plantilla HTML.
+    - 'terminos.html'   | Archivo de plantilla | Vista ubicada en el directorio templates/.
+    - Jinja2            | Motor de plantillas | Sistema que permite insertar lógica en HTML.
+    """
+    return render_template('terminos.html')
+
+# ==============================================================
 
 # Elemento: Condicional de ejecución principal (Boilerplate).
 # Comentario Técnico: Evalúa la variable especial '__name__' para determinar si el script se está ejecutando como el programa principal o si está siendo importado como un módulo.

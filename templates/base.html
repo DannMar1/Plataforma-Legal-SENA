@@ -218,9 +218,30 @@
                         aria-label | Atributo APA  | Describe el propósito del enlace para accesibilidad. -->
                     <a href="{{ url_for('privacidad') }}" aria-label="Ver política de privacidad de Legalis">Política de Privacidad</a>
 
+                    
+                                    <!--
+                    Elemento: Etiqueta <a> con atributo href dinámico y aria-label
+
+                    Comentario Técnico: Enlace hipertextual que redirige a la vista "terminos" mediante generación dinámica de URL con Jinja2/Flask.
+                    Incluye atributo aria-label para mejorar accesibilidad.
+
+                    Función Técnica:
+                        - Genera la URL de forma dinámica usando url_for().
+                        - Permite navegación interna hacia la página de Términos y Condiciones.
+                        - Mejora la accesibilidad para lectores de pantalla mediante aria-label.
+
+                    Rol Arquitectónico: Componente de navegación interna dentro de la capa de presentación. Actúa como punto de acceso contractual
+                    desde cualquier sección del sitio.
+
+                    Diccionario:
+                        a           | Anchor | Crea un enlace hipertextual
+                        href        | Atributo HTML | Define el destino del enlace
+                        url_for()   | Función de Flask | Genera URLs dinámicas basadas en el nombre de la vista
+                        aria-label  | Atributo de accesibilidad | Proporciona descripción alternativa para tecnologías asistivas
+                -->
+                <a href="{{ url_for('terminos') }}" aria-label="Ver términos y condiciones de Legalis">Términos y Condiciones</a>
                     <!-- Enlace a los Términos y Condiciones de Legalis. Define el marco contractual del uso de la plataforma. Incluye aria-label para accesibilidad y mejor navegación con lectores de pantalla. El atributo href señala la ruta interna del sistema. 
                     -->
-                    <a href="terminos-condiciones" aria-label="Ver términos y condiciones de Legalis">Términos y Condiciones</a>
 
                 <!-- Cierre del contenedor de enlaces legales del footer. Finaliza el bloque que agrupa los accesos a políticas y términos del sistema Legalis.-->
                 </div>
