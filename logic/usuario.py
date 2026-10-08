@@ -559,6 +559,50 @@ class Usuario:
             # - True -> la cuenta está activa y se puede acceder.
             # - False -> la cuenta está inactiva y se bloquea el acceso.
         return activa
-    
 
-            
+    # Definimos el método "cargar_perfil".
+    # Su función es consultar la base de datos y cargar en el
+    # objeto los datos que el Controladdor necesita para crear
+    # la sesión: id, nombre_completo y rol.
+    def cargar_perfil(self):
+
+        # Importamos la función "obtener_conexion".
+        from database.conexion import obtener_conexion
+
+        # Creamos una conexión activa con la base de datos.
+        conexion = obtener_conexion()
+
+        # Iniciamos un bloque "try" para manejar posibles errores.
+        try:
+
+            # Creamos un cursor para ejecutar SQL.
+            cursor = conexion.cursor()
+
+            # Consultamos id, nombre_completo y rol para el
+            # correo ingresado. En este punto del flujo del
+            # Controlador, ya se confirmó que el correo existe,
+            # la contraseña coincide y la cuenta está activa.
+            cursor.execute(
+                'SELECT id, nombre_completo, rol FROM usuarios WHERE correo_electronico=?', (self.correo_electronico,))
+
+            # Obtenemos el resultado de la consulta.
+            resultado = cursor.fetchone()
+
+            # Si se encontró el registro, cargamos sus datos
+            # directamente en los atributos del objeto.
+            if resultado:
+                self.id=resultado['id']
+                self.nombre_completo=resultado['nombre_completo']
+                self.rol=resultado['rol']
+
+        # Capturamos cualquier error relacionado con SQLite.
+        except sqlite3.Error as error_db:
+
+            # Mostramos el detalle del error en consola.
+            print('f Error al cargar el perfil: {error_db}')
+
+        # El bloque "finally" se ejecuta siempre, ocurra o no un error.
+        finally:
+
+            # Cerramos la conexión activa con la base de datos.
+            conexion.close()
