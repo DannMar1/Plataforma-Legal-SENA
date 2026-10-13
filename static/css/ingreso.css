@@ -1,0 +1,95 @@
+/* ============================================================================ */
+/* ARCHIVO: ingreso.css                                                         */
+/* FUNCIÓN: Estilos exclusivos del formulario de                                */
+/*          inicio de sesión - CU-02                                            */
+/* NOTA:    Las clases genéricas del formulario (campos,                        */
+/*          mensajes, enlaces) se heredan de registro.css                       */
+/*          enlazado en ingreso.html. Aquí solo va lo                           */ 
+/*          que no existe todavía: el botón.                                    */
+/* ============================================================================ */
+
+/* Botón Ingresar - mismas propiedades visuales que boton-registro,             */
+/* pero en una clase nueva para no mofificar código ya cerrado.                 */
+/* 
+    .boton-ingreso: Selector de clase CSS que identifica el botón utilizado para enviar el formulario de inicio de sesión.
+
+    La instrucción completa establece las dimensiones, colores, tipografía, espaciado y comportamiento interactivo del botón de inicio de sesión.
+*/
+.boton-ingreso {
+
+    /* width: Propiedad CSS que define el ancho del elemento.
+        100%: Hcae que el botón ocupe todo el ancho disponible de su elemento contenedor.
+    */
+    width: 100%;
+
+    /* background-color: Propiedad CSS que define el color de fondo.
+        #1F4E79: Valor hexadecimal que establece el color azul del botón.
+    */
+    background-color: #1F4E79;
+
+    /* color: Propiedad CSS que define el color del contenido textual.
+        #FFFFFF: Valor hexadecimal que establece el texto en color blanco.
+    */
+    color: #FFFFFF;
+
+    /* border: Propiedad abreviada utilizada para definir el borde.
+        none: Elimina el borde visible del botón.
+    */
+    border: none;
+
+    /* border-raidus: Propiedad que define el redondeo de las esquinas.
+        8px: Establece un radio de 8 píxeles para las esquinas.
+    */
+    border-radius: 8px;
+
+    /* padding: Propiedad que define el espacio interno entre el
+            contenido y los bordes del elemento.
+        12px 24px:
+            - 12px: espacio superior e inferior.
+            - 24px: espacio izquierdo y derecho.
+    */
+    padding: 12px 24px;
+
+    /* font-size: Propiedad que define el tamaño de la fuente.
+        1rem: Establece el tamaño de fuente equivalente al tamaño definido en el elemento raíz del documento.
+    */
+    font-size: 1rem;
+
+    /* font-weight: Propiedad que define el grosor de los caracteres.
+        600: Establece un peso tipográfico seminegrita (semi-bold).
+    */
+    font-weight: 600;
+
+    /* cursor: Propiedad que define la apariencia del puntero cuando se encuentra
+        sobre el elemento.
+        pointer: Muestra el cursor de tipo puntero para indicar que el botón es ineractivo.
+    */
+    cursor: pointer;
+
+    /* transition: Propiedad abreviada que define una transición gradual entre
+        diferentes estados visuales.
+        all: Indica que cualquier propiedad CSS que cambie puede participar en la transición.
+        0.2: Define una duración de 0,2 segundos.
+        ease: Define una curva de aceleración y desaceleración suave.
+    */
+    transition: all 0.2 ease;
+}
+
+/* Estado hover - mismo comportamiento que boton-registro:hover */
+/* .boton-ingreso: Selector de clase CSS que identifica el botón utilizado para 
+    enviar el formulario de inicio de sesión.
+    La instrucción modifica temporalmente el color de fondo del botón cuando el usuario posiciona el puntero sobre él.
+*/
+/* :hover: Pseudo-clase CSS que se activa mientras el puntero del mouse
+    se encuentra sobre ele elemento. Permite definir un estado visual durante la interacción.
+    
+    La instrucción modifica temporalmente el color de fondo del botón cuando el usuario posiciona el puntero sobre él.
+*/
+.boton-ingreso:hover {
+
+    /* background-color: Propiedad CSS que establece el color de fondo del elemento.
+    
+        #163A5C: Valor hexadecimal que define el color de fondo aplicado al botón durante el estado hover.
+    */
+    background-color: #163A5C;
+}
