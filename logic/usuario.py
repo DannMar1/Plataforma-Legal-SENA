@@ -276,7 +276,7 @@ class Usuario:
             # Esto es importante porque:
                 # - Evita errores de escritura en consultas SQL.
                 # - Protege la base de datos contra ataques de inyeccion SQL.
-            cursor.execute('SELECT id FROM usuarios WHERE correo_electronico = ?', (self.correo_electronico,))
+            cursor.execute('SELECT id FROM usuarios WHERE UPPER(correo_electronico) = UPPER(?)', (self.correo_electronico,))
 
             # " fetchone ()" obtiene el primer resultado encontrado de la consulta SQL.
             # Si no existe ningun registro, el resultado sera None.
@@ -469,7 +469,7 @@ class Usuario:
             cursor = conexion.cursor()
 
             # Consultamos el hash guardado para el correo insgresado.
-            cursor.execute('SELECT contrasena_hash FROM usuarios WHERE correo_electronico = ?',(self.correo_electronico,))
+            cursor.execute('SELECT contrasena_hash FROM usuarios WHERE UPPER(correo_electronico) = UPPER(?)',(self.correo_electronico,))
 
             # Obtenemos el primer resultado de la consulta.
             resultado= cursor.fetchone()
@@ -528,7 +528,7 @@ class Usuario:
             cursor = conexion.cursor ()
 
             # Consultamos el estado guardado para el correo ingresado.
-            cursor.execute('SELECT estado FROM usuarios WHERE correo_electronico = ?',
+            cursor.execute('SELECT estado FROM usuarios WHERE UPPER(correo_electronico) = UPPER(?)',
                             (self.correo_electronico,))
 
             # Obtenemos el primer resultado de la consulta
@@ -580,7 +580,7 @@ class Usuario:
             # Controlador, ya se confirmó que el correo existe,
             # la contraseña coincide y la cuenta está activa.
             cursor.execute(
-                'SELECT id, nombre_completo, rol FROM usuarios WHERE correo_electronico = ?',
+                'SELECT id, nombre_completo, rol FROM usuarios WHERE UPPER(correo_electronico) = UPPER(?)',
                 (self.correo_electronico,))
 
             resultado = cursor.fetchone ()
