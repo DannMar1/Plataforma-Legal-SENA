@@ -62,7 +62,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
         -- - TEXT: tipo de dato para texto.
         -- - NOT NULL: obliga a que el campo tenga un valoe
     --
-    nombre_completo TEXT NOT NULL
+    nombre_completo TEXT NOT NULL,
 
     --
     -- Elemento: campo "correo_electronico" de la tabla usuarios

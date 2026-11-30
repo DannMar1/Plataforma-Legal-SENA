@@ -1,0 +1,443 @@
+<!-- Se reutiliza la plantilla base "base.html" para mantener una estructura común -->
+{% extends 'base.html' %}
+
+<!-- En este bloque sobrescribe el título de la pestaña definido en la plantilla base -->
+<!-- En este caso, el título será "Registra cliente" -->
+{% block titulo_pestana %} Registrar Cliente {% endblock %}
+
+<!-- Este bloque permite agregar estilos propios sin modificar la plantilla base -->
+{% block estilos_adicionales %}
+
+<!-- Se carga el archivo CSS "registro.css" para aplicar estilos al formulario -->
+<!-- Flask usa url_for para ubicar correctamente el archivo estático -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/registro.css') }}">
+{% endblock %}
+
+<!-- Este bloque contiene el contenido específico de esta vista -->
+<!-- Reemplaza la sección correspondiente definida en "base.html" -->
+{% block contenido %}
+
+<!-- ================================================================ -->
+<!-- CONTENEDOR PRINCIPAL DDEL FORMULARIO DE REGISTRO                 -->
+<!-- ================================================================ -->
+
+<!-- Agrupa y organiza visualmente el formulario de registro -->
+<div class="contenedor-formulario">
+
+    <!-- Encabezado que indica al usuario la acción que realizará: registrar un cliente -->
+    <h2 class="titulo-formulario">Registra Cliente</h2>
+
+    <!-- 
+        Propósito: Recuperar mensajes temporales (flash) generados en el backend
+
+        Entrada: Mensajes almacenados en la sesión por Flas (flash)
+
+        Proceso:
+            - get_flashed_messages (with_cattegories=true) obtiene los mensajes junto con su categoria
+            - Se asignan a la variable temporal "mensajes" dentro del bloque with
+
+        Categorias posibles:
+            - "exito"       -> operación exitosa
+            - "error"       -> error de validación del usuario
+            - "excepción"   -> error del sistema
+
+        Resultado: Disponibilidad de los mensajes en la pantalla para su renderización dinámica
+    -->
+    <!-- with: Directiva de control que Jinja2 que permite crear un
+        contexto temporal dentro de la plantilla y asignar el
+        resultado de una expresión a una variable.
+        mensajes: Variable temporal que almacenará los mensajes
+        recuperados desde el sistema de mensajes flash.
+        get_flashed_messages(): Función disponible en Jinja/Flask que recupera los mensajes almacenados previamente mediante flash().
+        "with_categories=true": Parámetro que indica que, además del contenido del mensaje, tambien se debe recuperar la categoría asociada a cada mensaje.
+        true: Valor booleano que activa la inclusión de categorias.
+        La instrucción obtiene los mensajes flash junto con sus
+        respectivas categorias ylos almacena temporalmente en la 
+        variable "mensajes".
+    -->
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+
+        <!-- Si hay mensajes flash, se procederán a mostrar en la interfaz -->
+        {% if mensajes %}
+
+        <!-- for: Estructura de repetición de Jinja2 utilizada para recorrer
+            secuencialmente elementos de una colección.
+            categoria: Variable que recibe el primer valor de cada elemento,
+            correspondiente a la categoria del mensaje flash.
+            mensaje: Variable que recibe el segundo valor de cada elemento,
+            correspondiente al contenido del mensaje.
+            in: Operador de Jinja2 que indica que las variables deben 
+            tomar sus valores a partir de los elementos de la colección.
+            mensajes: Variable temporal creada anteriormente mediante 
+            "get_flashed_messages(with_categories=true)". Contiene
+            los mensajes flash junto con sus respectivas categorias.
+            La instrucción recorre cada elemento de "mensajes" y desempaqueta
+            sus dos valores en las variables "categoria" y "mensaje".
+            -->
+            {% for categoria, mensaje in mensajes %}
+
+                <!-- Si la categoría del mensaje es "exito", se aplicará un estilo positivo -->
+                {% if categoria == 'exito' %}
+
+                    <!-- Contenedor visual para mensajes exitosos -->
+                    <!-- {{ mensaje }} imprime el contenido enviado desde el backend -->
+                    <div class="mensaje-exito">{{ mensaje }}</div>
+
+                    <!-- elif: Estructura condicional de Jinja2 que permite evaluar
+                        una segunda condición cuando la condición anterior de un
+                        bloque if o elif no se cumplió.
+                        categoria: Variable que contiene la categoría asociada al
+                        mensaje flash que se está procesando.
+                        ==: Operador de comparación que verifica si dos valores son iguales.
+                        "'error'": Cadena de texto utilizada como valor de comparación
+                        para identificar mensajes clasificados con esta categoría.
+                        La instrucción verifica si la categoría del mensaje actual corresponde exactamente al valor 'error'. Si la condición es
+                        verdadera, se ejecuta el bloque HTML ubicado debajo de esta instrucción.
+                    -->
+                    {% elif categoria == 'error' %}
+
+                        <!-- Contenedor para mostrar errores en los datos ingresados -->
+                        <!-- {{ mensaje }} imprime el texto enviado desde el backend -->
+                        <div class="error-campo">{{ mensaje }}</div>
+
+                    <!-- Si la categoria es "excepción", se trata de un error del sistema -->
+                    {% elif categoria == 'excepcion' %}
+    
+                        <!-- Contenedor para mostrar errores en los datos ingresados -->
+                        <!-- {{ mensaje }} imprime el texto enviado desde el backend -->
+                        <div class="mensaje-excepcion">{{ mensaje }}</div>
+
+                    <!-- Cerramos la estructura condicional iniciada con if / elif -->
+                    {% endif %}
+
+                <!-- Cerramos el ciclo que recorre cada mensaje -->
+                {% endfor %}
+
+            <!-- Cerramos el bloque que valida si hay mensajes para mostrar -->
+            {% endif %}
+
+        <!-- 
+            Propósito: Finalizar el bloque de gestión de mensajes flash
+
+            Proceso:
+                - Se cierra el contexto creado por "width"
+                - La variable temporal "mensajes" deja de estar disponible
+
+                Resultado:
+                    - Se delimita correctamente el alcance de los mensajes en la plantilla
+                    - Se evita el uso indebido de variables fuera de su contexto
+
+                Nota: Este cierre corresponde a la recuperación de mensajes desde el backend
+        -->
+        {% endwith %}
+        
+    <!--
+        Se define el formulario de registro:
+            - actiom: ruta del servidor que procesará los datos ("registro")
+            - method: POST, usado para enviar información de forma segura
+            - "id": permite identificar el formulario desde JavaScript
+            - "novalidate": desactiva la validación nativa del navegador para usar validaciones personalizadas
+    -->
+    <form action="{{ url_for('registro') }}" method="POST" id="formulario-registro" novalidate>
+
+        <!-- Campo: Nombre completo -->
+        <!-- Agrupa un campo del formulario junto con su etiqueta y posibles mensajes de error -->
+        <div class="grupo-campo">
+
+            <!--
+                Etiqueta asociada al campo de nombre completo
+                El atributo "for" conecta esta etiqueta con el input correspondiente
+                El asteristo (*) indica que es un campo obligatorio
+            -->
+            <label for="nombre_completo" class="etiqueta-campo">Nombre Completo *</label>
+
+            <!-- 
+                Input de texto donde el usuario ingresa su nombre completo
+
+                Atributos:
+                    - type="text": permite ingresar texto
+                    - id: identifica el campo para Javascript y label
+                    - name: nombre con el que se enviará el dato al servidor
+                    - class: permite aplicar estilos y validaciones
+                    - placeholder: guía visual para el usuario
+            -->
+            <input type="text" id="nombre_completo"
+                name="nombre_completo" class="input-campo"
+                placeholder="Ingrese su nombre completo">
+
+            <!-- 
+                Elemento destinado a mostrar mensajes de error asociados al campo "nombre_completo". Su contenido se llena dinámicamente desde JavaScript
+            -->
+            <span class="error-campo" id="error-nombre_completo"></span>
+
+        <!-- Cerramos el bloque que agrupa el label, input y mensaje de error -->
+        </div>
+
+        <!-- Campo: Correo electrónico -->
+        <!-- Agrupa los elementos de un campo (label, input y error) -->
+        <div class="grupo-campo">
+
+            <!-- 
+                Etiqueta asociada al campo de correo electrónico
+                El atributo "for" conecta con el input correspondiente
+                El asterisco (*) indica que es un campo obligatorio
+            -->
+            <label for="correo_electronico" class="etiqueta-campo">Correo electrónico *</label>
+
+            <!-- Input para ingresar el correo electrónico 
+                
+                Atributos:
+                    - type="email": permite ingresar correos (validación básica del navegador)
+                    - id: identifica el campo JavaScript y label
+                    - name: clave con la que se envía el dato al servidor
+                    - class: permite aplicar estilos y validaciones
+                    - placeholder: ejemplo de formato esperado
+            -->
+            <input type="email" id="correo_electronico"
+                name="correo_electronico" class="input-campo"
+                placeholder="ejemplo@correo.com">
+            
+            <!-- 
+                Elemento donde se mostrará el error del correo electrónico. El contenido se inserta dinámicamente desde JavaScript
+            -->
+            <span class="error-campo" id="error-correo_electronico"></span>
+
+        <!-- Cerramos el contenedor que agrupa label, input y mensaje de error del correo -->
+        </div>
+
+        <!-- Campo: Confrimar correo -->
+        <!-- Agrupa los elementos del campo (label, input y mensaje de error) -->
+        <div class="grupo-campo">
+
+            <!-- 
+                Etiqueta asociada al campo de confirmación de correo
+                El atributo "for" conecta con el input correspondiente
+                El asterisco (*) indica que es un campo obligatorio
+            -->
+            <label for="confirmar_correo" class="etiqueta-campo">Confirmar correo electrónico *</label>
+
+            <!-- Input donde el usuario repite su correo electrónico
+                
+                Atributos:
+                    - type="email": tipo de dato estrucutrado (correo)
+                    - id: identifica el campo para JavaScript
+                    - name: clave con la que se envía el dato al servidor
+                    - class: permite aplicar estilos y validaciones
+                    - placeholder: guía para el usuario
+            -->
+            
+            <input type="email" id="confirmar_correo" name="confirmar_correo"
+                class="input-campo"
+                placeholder="Repita su correo">
+
+            <!-- 
+                Elemento donde se mostrará el error de coincidencia de correo. El contenido se inserta dinámicamente desde JavaScript
+            -->
+            
+            <span class="error-campo" id="error-confirmar_correo"></span>
+
+        <!-- Cerramos el contenedor que agrupa label, input y error de confirmación de correo -->
+        </div>
+
+        <!-- Campo: Contraseña - los caracteres se ocultan (RNF02) -->
+        <!-- Agrupa los elementos del campo de contraseña (label, input y error) -->
+        <div class="grupo-campo">
+            
+            <!-- 
+                Etiqueta asociada al campo de contraseña
+                El atributo "for" conecta con el input correspondiente
+                El asterisco (*) indica que es un campo obligatorio
+            -->
+            <label for="contrasena" class="etiqueta-campo">Contraseña *</label>
+
+            <!-- Input para ingresar la coontraseña
+                
+                Atributos:
+                    - type="password": oculta los caracteres ingresados
+                    - id: identifica el campo para JavaScript y label
+                    - name: clave con la que se envía el dato al servidor
+                    - class: permite aplicar estilos y validaciones
+                    - placeholder: indica el rquisito mínimo
+            -->
+            <input type="password" id="contrasena" name="contrasena"
+                class="input-campo"
+                placeholder="Mínimo 8 caracteres">
+
+            <!-- 
+                Elemento donde se mostrará el error de la contraseña
+                El contenido se inserta dinámicamente desde JavaScript
+            -->
+            <span class="error-campo" id="error-contrasena"></span>
+
+        <!-- Cerramos el contenedor que agrupa label, input y error de la contraseña -->
+        </div>
+
+        <!-- Campo: Confirmar contraseña -->
+
+        <!-- Agrupa los elementos del campo de confirmación (label, input y error) -->
+        <div class="grupo-campo">
+
+            <!-- 
+                Etiqueta asociada al campo de contraseña
+                El atributo "for" conecta con el input correspondiente
+                El asterisco (*) indica que es un campo obligatorio
+            -->
+            
+            <label for="confirmar_contrasena" class="etiqueta-campo">Confirmar contraseña *</label>
+            
+            <!-- Input para ingresar la coontraseña
+                
+                Atributos:
+                    - type="password": oculta los caracteres ingresados
+                    - id: identifica el campo para validaciones en JavaScript
+                    - name: clave con la que se envía al servidor
+                    - class: permite aplicar estilos y control de errores
+                    - placeholder: guía al usuario para repetir la contraseña
+            -->
+
+            <input type="password" id="confirmar_contrasena" 
+            name="confirmar_contrasena" class="input-campo"
+            placeholder="Repita su contraseña">
+
+            <!-- Elemento donde se mostrará el error de coincidencia de contraseña. El contenido se inserta dinámicamente desde Javascript 
+            -->
+            <span class="error-campo" id="error-confirmar_contrasena"></span>
+
+        <!-- Cerramos el contenedor que agrupa label, input y error de confirmación de contraseña -->
+        </div>
+
+        <!-- Casilla: Aceptación de términos y políticas (RF05) -->
+
+        <!-- Agrupa al checkbox de términos y su etiqueta. Incluye una clase adicional para estilos específicos de este tipo de campo -->
+        <div class="grupo-campo casilla-terminos">
+            
+            <!-- Checkbox que permite al usuario aceptar los términos y condiciones 
+            
+                Atributos:
+                    - type="checkbox": permmite marcar o desmarcar la opción
+                    - id: identifica el campo para Javascript y label
+                    - name: clave con la que se envía el dato al
+            -->
+            <input type="checkbox" id="aceptacion_terminos" name="aceptacion_terminos">
+
+            <!-- 
+                Etiqueta del checkbox de aceptación 
+                
+                - for="aceptacion_terminos": vincula el texto con la casilla
+                - Incluye enlaces a términos y políticas
+                - target="_blank": abre los documentos en una nueva pestaña
+                -->
+            <label for="aceptacion_terminos">
+                Acepto los
+                <a href="{{ url_for('terminos') }}" target="_blank">términos</a> y 
+                <a href="{{ url_for('privacidad') }}" target="_blank">políticas</a>
+            </label>
+
+            <!-- 
+                Elemento donde se mostrará el error si el usuario no acepta los términos.
+                Se actualiza dinámicamente desde JavaScript (mensaje y visibilidad)
+            -->
+            
+            <span class="error-campo" id="error-aceptacion_terminos"></span>
+        </div>
+        
+            <!-- Botón de envío - dispara las validaciones JavaScript -->
+
+            <!-- 
+                Botón de envío del formulario
+
+                Atributos:
+                - type="submit": ejecuta el envío del formulario
+                - id: permite manipulación desde JavaScript
+                - class: aplica estilos visuales
+            
+            Al hacer clic, se activan las validaciones y el envío al servidor
+            -->
+
+        <button type="submit" id="boton-registro" class="boton-registro">Registrarse</button>
+
+    <!-- Cerramos el formulario que contiene todos los campos y validaciones -->
+    </form>
+
+    <!-- Enlaces secundarios de navegación (RF03) -->
+
+    <!-- 
+        Enlace alternativo para usuarios ya registrados
+
+        - url_for('ingreso'): genera la ruta hacia la vista de login
+        - class: permite aplicar estilos secundarios
+        - Permite cambiar de flujo: de registo -> inicio de sesión
+    -->
+    <a href="{{ url_for('ingreso') }}" class="enlace-secundario">¿Ya tiene cuenta? Iniciar sesión</a>
+
+    <!-- 
+        Enlace para usuarios que no recuerdan su contraseña
+
+        - url_for('recuperar'): genera la ruta hacia la vista de recuperación
+        - class: permite aplicar estilos secundarios
+        - Permite iniciar el proceso de restablecimiento de credenciales
+    -->
+
+    <a href="{{ url_for('recuperar') }}" class="enlace-secundario">¿Olvidó su contraseña?</a>
+        
+<!-- Cerramos el contenedor que agrupa todo el formulario y sus elementos -->
+</div>
+
+<!-- Vincula las validaciones JavaScript al final del contenido -->
+
+<!-- 
+    Se carga el archivo JavaScript encargado de validar el formulario
+
+    - url_for('static', ...): genera la ruta correcta al archivo estático
+    - El script contiene la lógica de validación y control de errores
+-->
+<script src="{{ url_for('static', filename='js/registro_validaciones.js') }}">
+</script>
+
+<!-- Directiva de control de jinja2 que crea contexto temporal y permite asignar el resultado de una expresión local.
+mensajes: variable temporal que almacenará los mensajes recuperados mediante "get_flashed_messages()"
+"get_flashed_messages(): función de flask disponible en las plantillas jinja2 que recupera los mensajes almacenados previamente con "flash()". 
+"category_filter": Parámetro utilizado para filtrar los mensajes recuperados según su categoria.
+"('exito')": Lista que contiene la categoria que se deaea recuperar. En este caso, solamente se obtienen mensajes cuya categoria se a "exito"
+La instrucción recupera exclusivamente los mensajes flash clasificados como "exito" y los asigna temporalmente a a variable "mensajes". -->
+{% with mensajes = get_flashed_messages(category_filter=['exito']) %}
+
+    <!-- Estructura condicional de Jinja2 que permite ejecutar un bloque de codigo unicamente la expresión evaluada resulta verdadera.
+    mensajes: Variable que contiene los mensajes flash recuperados mediante "get_flashed_messages.
+    La instrucción verifica si la variable "mensajes" contiene al menos un elemento. Di contiene uno o mas mensajes, la condición se evalua como True y se ejecuta el bloque interno.-->
+    {% if mensajes %}
+
+        <!-- meta: elemento HTML utilizado para proporcionar metadatos o instrucciones al navegador.
+        "http-equiv="refresh": indica que el navegador debe realizar una actualización o redirección automatica despues de un intervalo de tiempo.
+        content="3;url=...":
+            - 3: tiempo de espera expresado en segundos.
+            - irl: dirección hacia la cual se realizará la redirección.
+        "url_for('ingreso')": función de flask/jinja2 que genera dinamicamente la URL correspondiente al endpoint "ingreso"
+        La instrucción establece una redirección automatica hacia la pagina de ingreso después de 3 segundos. -->
+        <meta http-equiv="refresh" content="3;url={{ url_for('ingreso') }}">
+
+        <!-- script: elemento HTML utilizado para incorporar codigo JS dentro del documento
+        "setTiemout()": Función de JS que programa la ejecución de una función después de un intervalo determinado.
+        "function()": Función anonima que contiene la instrucción que se ejecutará después del tiempo establecido.
+        "window.location.href": Propiedad utilizada para modificar la URL actual del navehador y provocar una navegación havia otra pagina.
+        "url_for('ingreso')": Genera finamicamente la URL del endpoint "ingreso" desde Flask
+        1000: Tiempo de espera expresado en milisegundos. 1000 ms equivalen a 1 segundo.
+        La instrucción programa una redirección mediante JS hacia la ruta de ingreso después de 1 segundo.-->
+        <script>
+            setTimeout(function() {
+                window.location.href = "{{ url_for('ingreso') }}";
+            }, 1000);
+        </script>
+
+        <!-- endif: Directiva de jinja2 que indica el final del bloque condicional iniciado mediante "% if mensajes %"-->
+        {% endif %}
+
+    <!-- Directiva de jinja2 que finaliza el contexto temporal cresdo mediante with mensajes == ... .
+    A partir de este  punto la variable temporal "mensajes" deja de estar disponible dentro de ese contexto.
+    -->
+    {% endwith %}
+
+<!-- 
+    Cerramos el bloque "contenido" definido en la plantilla. Este bloque reemplaza la sección correspondiente en "base.html" 
+    -->
+{% endblock %}

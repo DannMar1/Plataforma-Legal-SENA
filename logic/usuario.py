@@ -1,490 +1,487 @@
-# ================================================================
-# ARCHIVO:  usuario.py
-# FUNCIÓN:  Modelo de Usuario con validaciones y persistencia
-# PROYECTO: PMV Plataforma Legal - SENA ADSO
-# VERSIÓN:  2.1 (Refinado) [cite: 25, 27]
-# ================================================================
-
-# Importamos la librería "sqlite3" para poder trabajar
-# con bases de datos SQLite desde Python.
-# Esta librería permite:
+# ==========================================================
+# ARCHIVO:      usuario.py
+# FUNCION:      Modelo de Usuario con validacion y persistencia
+# PROYECTO:     PMV Plataforma Legal - SENA ADSO
+# VERSION:      2.1
+# ==========================================================
+#
+#Importamos la libreria "sqlite3" para poder trabajar
+#Con base de datos SQLite desde python.
+# Esta libreria permite:
     # - Crear conexiones con archivos .db
     # - Ejecutar consultas SQL
     # - Insertar, modificar y consultar datos
     # - Manejar errores relacionados con la base de datos
 import sqlite3
 
-# Importamos las funciones "generate_password_hash" y "check_password"
-# desde el módulo de seguridad de Werkzeug.
+# Importamos las funcionaes "generate_password_hash" y "check_password_hash"
+# desde el modulo de seguridad de Werkzeug.
 # "generate_password_hash" convierte una contraseña en un hash seguro.
-# "check_password_hash" compara una contraseña en texto plano
-# contra un hash ya guardado, sin necesidad de revertir el cifrado.
+# "check_password_hash" compara una contraseña en texto plano.
+# contrar un hash ya guardado, sin necesidad de revertir el cifrado.
 from werkzeug.security import generate_password_hash, check_password_hash
 
 
-# Definimoa la clase "Usuario".
-# Una clase funciona como un molde oplantilla
-# para crear objetos con caracteristicas y comportamientos similares.
-# En este caso, la clase "Usuario" representa
-# la información y funcionalidades de un usuario del sistema.
+# Definimos la clase "Usuario".
+# Una clase funciona como un molde o plantilla
+# Para crear objetos con caracteristicas y comportamientos similares.
+# En este caso la clase "Usuario" representa
+# la informacion y funcionalidades de un usuario del sistema.
 class Usuario:
 
-    # Definimos el método especial "__init__".
-    # Este método se ejecuta automáticamente
-    # cada vez que se crea un nuevo objeto de la clase.
-    # Su función principal es inicializar los atributos del usuario.
+    # Definimos el metodo especial "__init__"
+    # Este método se ejectura automaticamente
+    # Cada vez que se crea un nuevo objeto de la clase
+    # Su funcion principal es inicializar los atributos del usuario.
     def __init__(self):
 
-        # "self" reprsenta el objeto actual que se está creando.
+        # "self" representa el objeto actual que se está creando.
         # Guardamos el nombre completo del usuario.
-        # Inicialmente se asigna una cadena vacía.
+        # inicialmente se asigna un cadena vacia.
         self.nombre_completo = ""
 
         # Guardamos el identificador único del usuario.
-        # Se inicializa en None porque este valor no lo asigna
-        # el aprendiz - lo genera automáticamente la base de datos
-        # (AUTOINCREMENT) y solo se conoce después de la consulta.
+        # inicaliza en None porque este valor no lo asigna
+        # el aprendiz- lo genera automaticamente. la base de datos
+        # (AUTOINCREMENT) y solo se conoce después de una consulta.
         self.id = None
 
-        # Guardamos el correo elestrónico del usuario.
-        # Este dato normalmente se utilizará para identificar al usuario en el sistema.
+        # Guardamos el correo electronico del usuario.
+        # Este dato normalmente se utilizara para identificar al usuario en el sistema
         self.correo_electronico = ""
 
         # Variable utilizada para confirmar
         # que el correo fue escrito correctamente.
-        # El usuario deberá ingresar nuevamente el correo
-        # y luego ambos valores serán comparados.
+        # El usuario debera ingresar nuevamente el correo
+        # y luego ambos valores seran comparados.
         self.confirmar_correo = ""
 
-        # Almacenamos temporalmente la contraseña
-        # escrita por el usuario.
-        # Se llama "plana" porque aún no ha sido cifrada
-        # o convertida en un hash de seguridad.
-        # Después será transformada en una versión segura
+        # Almacenamos temporalmente la constraseña
+        # Escrita por el usuario.
+        # Se llama "plana" por que aun no ha sido cifrada
+        # o convertidad en un hash de seguridad.
+        # Despues será transformada en una version segura
         # antes de guardarse en la base de datos.
         self.contrasena_plana = ""
 
-        # Varaible utilizada para confirmar
-        # la contraseña ingresada por el usuario.
-        # Esto ayuda a reducir errores de escritura durante el registro.
-        self.confirmar_contrasena = ""
+        #  Variable utilizada para confirmar
+        # La contraseña ingresada por el usuario.
+        # Esto ayuda a reducir errores de escritura durante el registro
+        self.confirmar_contrasena =""
 
         # Guardamos el rol del usuario dentro del sistema.
         # El rol define los permisos y funciones
-        # que tendrá el usuario, por ejemplo: ADMINISTRADOR, CLIENTE o EMPLEADO.
+        # que tendrá el usuario, por ejemplo: ADMINISTRADOR, CLIENTE O EMPLEADO.
         self.rol = ""
 
         # Variable booleana que indica si el usuario
         # aceptó los terminos y condiciones.
-        # "False" significa que aún no los ha aceptado.
-        # Más aadelante cambiará a "True" cuando el usuario
-        # marque la opción correspondiente.
+        # "False" significa que aun no los ha aceptado.
+        # Mas adelante cambiara a "True" cuando el usuario
+        # marque la opcíon correspondiente.
         self.aceptacion_terminos = False
 
-    # --------------------- SECCIÓN 2: VALIDACIONES DE INTEGRIDAD ------------------------
+    # __ SECCION 2: VALIDACIONES DE INTEGRIDAD _________________________
 
-    # Explicación: Verificamos que los datos cumplan las reglas del negocio.
-    
+    # Explicacion: Verificamos que los datos cumplan las reglas del negocio.
+
     # Definimos el método "validar_obligatoriedad".
     # Este método verifica que todos los campos
-    # obligatorios del formulario hayan sido completados.
-    # Si algún dato falta, la función devuelve:
-        # - False: indicando que la validación falló.
-        # - Un mensaje de alerta explicando el problema.
-    def validar_obligatoriedad(self):
+    # obligatorios del formultario hayan sido completados
+    # si algun dato falta, la funcion devuelve:
+        # - false → indicando que la validacion fallo.
+        # - Un mensaje de aleta explicando el problema.
+    def validar_obligatoriedad (self):
 
-        # ".strip()" elimina espacios vacíos al incio y al final del texto.
-        # Luego "len(...)" cuenta la cantidad de caracteres restantes.
-        # Si el resultado es 0, significa que el usuario
-        # no escribió ningún nombre válido.
-        if len(self.nombre_completo.strip() ) == 0:
+        # ".strip()" elimina espacios vacios al inicio y al final del texto.
+        # Luego "len (...)" cuenta la cantidad de caracteres restantes.
+            # Si el resultado es 0, significa que el usuario
+            # no escribia nungun nombre valido.
+        if len(self.nombre_completo.strip()) == 0:
 
-            # Retornamos:
-                # - False : indicando que la validación falló.
-                # - Un mensaje explicando el error encontrado.
-            return False, "[ALERTA] Bloqueado: El nombre completo es obligatorio"
+            #Retornamos
+                # - False → indicando que la validacion fallo.
+                # - Un mensaje explicando el error encontrado
+            return False, "[Alerta] bloqueado: El nombre completo es obligatorio"
 
-        # Verificamos que el correo electrónico no esté vacío.
+        # Verificamos que el correo electronico no este vacio.
         if len(self.correo_electronico.strip()) == 0:
 
-            # Mostramos una alerta si el usuario no ingresó el correo electrónico.
-            return False, "[ALERTA] Bloqueado: El correo electrónico es obligatorio"
+            # Mostramos una alerta si el usuario no ingresó el correo electronico.
+            return False, "[ALERTA] Bloquedado: El correo electronico es obligatorio"
 
-        # Verificamos que el usuario haya escrito el correo de confirmación.
-        if len(self.confirmar_correo.strip()) == 0:
+        # Verificamos que la contrseañ no este vacia.
+        if len(self.confirmar_correo.strip()) == 0 :
 
-            # Mostramos un mensaje indicando que debe confirmar el correo electrónico.
-            return False, "[ALERTA] Bloqueado: Debe confirmar el correo electrónico"
+            # Mostramos un mensaje indicando que debe confirmar el correo electronico
+            return False, "[ALERTA] Bloqueado: Debe confirmar el correo electronico"
 
-        # Verificamos que la contraseña no esté vacía.
-        if len(self.contrasena_plana.strip()) == 0:
+        # Verificamos que la contrseña no este vacia.
+        if len( self.contrasena_plana.strip()) == 0:
 
-            # Mostramos una alerta indicando que la contraseña es obligatoria.
-            return False, "[ALERTA] Bloqueado: La contraseña es obligatoria"
+            # Mostramos una alerta indicando que la contraseña es obligatoria
+            return False, "[ALERTA] Bloqueado: La constraseña es obligatoria"
 
         # Verificamos que el usuario haya confirmado la contraseña.
         if len(self.confirmar_contrasena.strip()) == 0:
 
-            # Mostramos una alerta si no se confirmó la contraseña.
+            # Mostramos una alerta si no se confirmo la contrasela
             return False, "[ALERTA] Bloqueado: Debe confirmar la contraseña"
 
         # Verificamos si el usuario aceptó
-        # los términos y condiciones.
+        # los terminos y condiciones.
         # "not" significa "no".
-        # Entonces:
-            # - Si el valor es False : entra en la condición.
-            # - Si es True : continúa normalmente.
+        # Entonces :
+            # - Si el valor es False → entra en la condicion.
+            # - Si es True → continua normalmente.
         if not self.aceptacion_terminos:
 
             # Mostramos un mensaje indicando
-            # que debe aceptar los términos antes de continuar.
-            return False, "[ALERTA] Bloqueado: Debe aceptar los términos y condiciones"
+            # que debe aceptar los terminos antes de continuar
+            return False, "[ALERTA] Bloqueado: Debe aceptar los terminos y condiciones."
 
-        # Si todas las validaciones fueron correctas,
+        # Si todas la validaciones fueron correctas,
         # devolvemos:
-            # - True : indicando que todo está válido.
-            # - None : porque no existe ningún mensaje de error.
+            # - True → Indicando que todo esta valido
+            # - None → porque no existe ningun mensaje de error.
         return True, None
 
-    # CONFIRMADO - NO REQUIERE MODIFICACIÓN
-    # Definimos el método "validar_formato_correo".
-    # Su función es verificar que el correo electrónico
-    # tenga un formato básico válido.
-    # En este caso, comprobamos que el texto contenga el símbolo "@".
+    # Definimos el metodo "validar_formato_correo"
+    # Su funcion es verificar que el correo electronico
+    # tenga un formato basico valido
+    # En este caso, comprobamos que el texto contenga el simbolo "@"
     def validar_formato_correo(self):
 
-        # Primero verificamos que el campo
-        # "correo_electronico" tenga algún contenido.
-        # Luego comprobamos que el símbolo "@"
-        # esté presente dentro del correo.
+        # Promero verificamos que el campo
+        # "correo_electronico" tenga algun contenido.
+        # Luego comprobamos que el simbolo "@"
+        # Este presente dentro del correo
             # "not in" significa: "no se encuentra dentro de".
         if self.correo_electronico and '@' not in self.correo_electronico:
 
-            # Si el correo no contiene "@", devolvemos:
-                # - False : indicando que la validación falló.
-                # - Un mensaje explicando el error.
-            return False, "[ALERTA] Bloqueado: Ingrese un correo electrónico válido"
+            #si el correo no contiene "@", devolvemos:
+                # - False → indicando que la validacion fallo
+                # - Un mensaje esplicando el erro
+            return False, "[ALERTA]Bloqueado: Ingrse un correo electronico valido"
 
-        # Si el correo cumple la validación, devolvemos:
-            # - True : indicando que el formato es válido.
-            # - None : porque no existe ningún error.
+        # Si el correo cumple la validacion, devolvemos:
+            # - True → indicando que el formato es valido.
+            # - None → porque no existe ningun error.
         return True, None
 
-    # Definimos el método "validar_coincidencia".
-    # Su función es comprobar que los datos
-    # ingresados dos veces por el usuario sean exactamente iguales.
+    #definamos el metodo "validar_coincidencia".
+    # Su funcion es comprobar que los datos
+    # Ingresados dos veces por el usuario sean exactamente iguales.
     # Esto ayuda a evitar errores de escritura
-    # en el correo electrónico y la contraseña.
+    # en el correo electronico y la contraseña.
     def validar_coincidencia(self):
 
-        # Comparamos el correo principal
-        # con el correo de confirmación.
-        # "!=" significa "diferente de".
-            # Si ambos textos no coinciden, la validación falla.
+        #comparamos el correo principal
+        # con el correo de confirmacion
+        # "!-" significa "diferente de".
+            # Si ambos textos no coinciden, la validacion falla.
         if self.correo_electronico != self.confirmar_correo:
 
             # Retornamos:
-                # - False : indicando que ocurrió un error.
-                # - Un mensaje informando que los correos electrónicos no coinciden.
-            return False, "[ALERTA] Bloqueado: Los correos electrónicos no coinciden"
+                # - False → Indicando que ocurrio un error
+                # - Un mensaje informando que los correos electronicos no coinciden.
+            return False, "[ALERTA] Bloqueado: Los correos electronicos no coinciden"
 
         # Comparamos la contraseña original
-        # con la contraseña de confirmación.
-        # Si los textos son diferentes,
-        # significa que el usuario cometió un error al escribirlas.
+        # con la contraseña de confirmacion
+        # si los texto son diferentes,
+        # significa que el usuario cometío un error al escribirlas.
         if self.contrasena_plana != self.confirmar_contrasena:
 
             # Mostramos un mensaje indicando que las contraseñas no coinciden.
-            return False, "[ALERTA] Bloqueado: Las contraseñas no coinciden"
+            return False, "[ALERTA] Bloqueado: Las contraseña no coinciden."
 
-        # Si ambas comparaciones fueron correctas,
+        # Si ambas comparaciones fueron correctas
         # devolvemos:
-            # - True : indicando que los datos coinciden.
-            # - None : porque no existe ningún error.
+            # - True → indicando que los datos coinciden.
+            # - None → porque no existe ningun error.
         return True, None
 
-    # Definimos el método "validar_long_contrasena".
+    # Definimos el metodo "validar_long_contraseña".
     # Su objetivo es verificar que la contraseña
-    # tenga una longitud mínima segura.
+    # tenga una longituda minima segura.
     # Esto ayuda a mejorar la seguridad del sistema,
-    # evitando contraseñas demasiado cortas y fáciles de adivinar.
+    # evitando contraseñas demasiado cortas y faciles de adivinar.
     def validar_long_contrasena(self):
 
-        # "len()" cuenta la cantidad de caracteres
+        #"len()" cuenta la cantidad de caracteres
         # que tiene la contraseña ingresada.
-        # Si la longitud es menor a 8, la validación falla.
-        if len(self.contrasena_plana) < 8:
+        # si la longitud es menor a 8, la validacion falla.
+        if len(self.contrasena_plana) < 8 :
 
             # Retornamos:
-                # - False : indicando que la contraseña no cumple
-                #   el requisito mínimo de seguridad.
+                # - False → indicando que la contraseña no cumple
+                #   el requisito minimo de seguridad.
                 # - Un mensaje explicando el problema encontrado.
             return False, "[ALERTA] Bloqueado: La contraseña debe tener al menos 8 caracteres"
 
-        # Si la contraseña tiene 8 o más caracteres,
+        # si la contraseña tiene 8 o mas caracteres
         # devolvemos:
-            # - True : indicando que la validación fue exitosa.
-            # - None : porque no existe ningún error.
+            # - True → indicando que la validacion fue exitosa.
+            # - None → porque no existe ningun error.
         return True, None
 
-    # — SECCIÓN 3: INTERACCIÓN CON BASE DE DATOS ——————————
+    # -- SECCION 3: INTERACCION CON BASE DE DATOS ----------------------------
 
-    # CONFIRMADO - NO REQUIERE MODIFICACIÓN
-    # Definimos el método "validar_unicidad_correo".
-    # Su función es verificar si el correo electrónico
+    # Definimos el metodo "validar_unicidad_correo".
+    # Su funcion es verificar si el correo electronico
     # ya se encuentra registrado en la base de datos.
     # Esto evita que existan usuarios duplicados con el mismo correo.
-    def validar_unicidad_correo(self):
+    def validar_unicidad_correo(self) :
 
-        # Importamos la función "obtener_conexion"
-        # desde el módulo de conexión.
-        # Esta función se encarga de crear
-        # la conexión con la base de datos SQLite.
-        # La importación se realiza dentro del método
-        # para evitar problemas de importación circular.
+        # Importamos la funcion "obtener_conexion"
+        # desde el modulo de conexion.
+        # Esta funcion se encarga de crear 
+        # la conexion con la base de datos SQLite.
+        # La importacion se realiza dentro del método
+        # para evitar problemas de importacion circular.
         from database.conexion import obtener_conexion
 
-        # Creamos una conexión activa con la base de datos.
+        # Creamos una conexion activa con la base de datos.
         conexion = obtener_conexion()
 
-        # Inicializamos la variable "existe" en False.
+        # Inicializamos la variable "existe" en False
         # Esto significa que, por defecto,
-        # asumimos que el correo NO está registrado.
-        # Más adelante cambiará a True
+        # Asumimos que el correo No esta registrado.
+        # Más adelante cambiara a True
         # si encontramos el correo en la base de datos.
         existe = False
 
-        # Iniciamos un bloque "try"
+        # inciamos un bloque "try"
         # para ejecutar operaciones de base de datos
         # y poder manejar posibles errores.
         try:
 
             # Creamos un cursor.
-            # El cursor es el objeto que permite
-            # ejecutar instrucciones SQL dentro de la base de datos.
-            # Si la conexión es el puente que te une a la base de datos, el cursor es el
-            #  vehículo que viaja por ese puente para llevar y traer la información.
+            # El cursor es el objeto que permite.
+            # Ejecutar instrucciones SQL dentro de la base de datos.
+            # Si la conexion es el puente que te une a la base de datos, el cursor es el
+            # vehiculo que viaja por ese puente para llevar y traer la informacion.
             cursor = conexion.cursor()
 
             # Ejecutamos una consulta SQL
-            # para buscar un usuario con el mismo correo electrónico.
-            # "SELECT id" busca únicamente el identificador del usuario.
-            # El signo "?" funciona como un marcador de posición dentro de la consulta SQL.
+            # para buscar un usuario con el mismo correo electronico.
+            # "SELECT id" busca unicamente el identificador del usuario.
+            # El signo "?" funciona como un marcador de posicion dentro de la consulata SQL.
             # En lugar de escribir directamente el valor del correo
-            # dentro del texto SQL, lo enviamos por separado
-            # como un parámetro seguro.
-            # Python reemplaza automáticamente el "?"
-            # por el valor de "self.correo_electronico" al ejecutar la consulta.
+            # dentro del texto SQL, lo enviamos por seprarado
+            # como un parametro seguro.
+            # Python reemplaza automaticamente el "?"
+            # por el valor de "self.correo_electronico" al ejecutra la consulta.
             # Esto es importante porque:
                 # - Evita errores de escritura en consultas SQL.
-                # - Protege la base de datos contra ataques de inyección SQL.
+                # - Protege la base de datos contra ataques de inyeccion SQL.
             cursor.execute('SELECT id FROM usuarios WHERE correo_electronico = ?', (self.correo_electronico,))
 
-            # "fetchone()" obtiene el primer resultado encontrado de la consulta SQL.
-            # Si no existe ningún registro, el resultado será None.
+            # " fetchone ()" obtiene el primer resultado encontrado de la consulta SQL.
+            # Si no existe ningun registro, el resultado sera None.
             resultado = cursor.fetchone()
 
             # Verificamos si la consulta encontró
-            # algún usuario con ese correo.
-            # Si "resultado" contiene información,
+            # algun usuario con ese correo.
+            # Si "resultado" contiene informacion,
             # significa que el correo ya existe.
             if resultado:
 
-                # Cambiamos la variable "existe" a True
-                # para indicar que el correo ya está registrado.
+                #Cambiamos la variable "existe" a True
+                # Para inficar que el correo ya esta registrado.
                 existe = True
 
         # Capturamos cualquier error relacionado
-        # con SQLite para evitar que el programa falle.
+        # Con SQLite para evitar que el programa falle.
         except sqlite3.Error as error_db:
 
-            # Mostramos un mensaje de error en consola
+            # Mostratmos un mensaje de error en consola
             # si ocurre un problema durante la consulta SQL.
             # La "f" antes de las comillas indica que estamos usando una f-string
             # (cadena formateada de Python).
             # Esto permite insertar variables directamente
-            # dentro del texto usando llaves { }.
+            # dentro del texto usando llaves ( ).
             # En este caso:
-                # "{error_db}" será reemplazado automáticamente por el detalle real del error ocurrido.
-                # Ejemplo: Error al verificar correo: no such table: usuarios
+                # "{error_db}" será reemplazado automaticamente por el detalle real del error ocurrido.
+                # Ejemplo: Error al identificar correo: no such table: usuarios
             print(f'# Error al verificar correo: {error_db}')
 
         # El bloque "finally" se ejecuta siempre, exista o no un error.
-        # Aquí cerramos la conexión con la base de datos para liberar recursos del sistema.
+        # Aqui cerramos la conexion con la base de datos para liberar recursos del sistema.
         finally:
 
-            # Cerramos la conexión activa con la base de datos.
-            conexion.close()
+            # Cerramos la conexion activa con la base de datos.
+            conexion.close ()
 
-        # Devolvemos el valor de la variable "existe".
-            # - True : el correo ya está registrado.
-            # - False : el correo todavía no existe.
+        # Devolvemos el valor de la variable "existe"
+            # - True  → el correo ya esta registrado.
+            # - False → el correo todavia no existe.
         return existe
 
-    # Definimos el método "registrar_usuario".
-    # Su función es guardar un nuevo usuario en la base de datos SQLite.
-    # Aquí también se aplican medidas de seguridad, como el cifrado de la contraseña.
+    # Definamos el metodo "registrar_usuario".
+    # Su funcion es guardar un nuevo usuario en la base de datos SQLite.
+    # Aqui tambien se aplican medidas de seguridad, como el cifrado de la contraseña
     def registrar_usuario(self):
 
-        # Importamos la función "obtener_conexion"
-        # para crear la conexión con la base de datos.
-        # La importación se hace dentro del método para evitar importaciones circulares.
+        # Importamos la funcion "obtener_conexion"
+        # para crear la conexion con la base de datos.
+        # La importacion se hace dentro del metodo para evitar importacion circulares.
         from database.conexion import obtener_conexion
 
-        # Convertimos la contraseña escrita por el usuario en un hash seguro.
-        # Un hash es una versión cifrada e irreversible de la contraseña original
-        # Esto protege la información del usuario, ya que nunca se guarda la contraseña real
-        # en la base de datos.
+        # Convertimos la constraseña escrita por el usuario en una hash_seguro.
+        # Un hash es una version cifrada e irreversible de la contraseña original
+        # Esto protege la informacion del usuario, ya que nunca se guarda la contraseña real
+        # En la base de datos.
         hash_seguro = generate_password_hash(self.contrasena_plana)
 
-        # Convertimos el valor de aceptación de términos
+        # Convertimos el valor de aceptacion de terminos
         # a 1 (verdadero) para almacenarlo en SQLite.
-        # En muchas bases de datos:
+        # En muchas vases de datos:
             # - 1 representa True
             # - 0 representa False
         self.aceptacion_terminos = 1
 
-        # Creamos una conexión activa con la base de datos.
+        # Creamos una conexion activa con la base de datos.
         conexion = obtener_conexion()
 
-        # Inicializamos la variable "exito" en False.
-        # Esto significa que, inicialmente, asumimos que el registro aún no fue exitoso.
-        # Más adelante cambiará a True si el usuario se guarda correctamente.
+        # Inicializamos la variable "Exito" en False.
+        # Esto significa que, inicialmente, asumimos que el registro aun no fue exitoso.
+        # Mas adelante cambiara a True si el usuario se guarda correctamente.
         exito = False
 
-        # Iniciamos un bloque "try" para manejar posibles errores
-        # durante el proceso de inserción.
+        # iniciamos un bloque "try" para manejar posibles errores
+        # durante el proceso de insercion.
         try:
 
             # Creamos un cursor para ejecutar instrucciones SQL.
             cursor = conexion.cursor()
 
-            # "cursor.execute()" se utiliza para enviar
-            # instrucciones SQL a la base de datos.
+            # "cursor.execute ()" se utiliza para enviar
+            # instrucciones SQL a la base de dtaos.
             # En este caso estamos ejecutando una consulta
-            # de tipo "INSERT INTO", cuya función es agregar un nuevo registro en la tabla "usuarios".
+            # de tipo "INSERT INTO", cuya funcion es agregar un nuevo registro en la tabla "usuarios"
 
-            # Escribimos la instrucción SQL entre comillas triples (''' ''').
-            # Las comillas triples permiten escribir consultas largas
-            # en varias líneas para que el código sea más organizado y fácil de leer.
+            # Escribimos la instruccion SQL entre comillas triples (''' ''').
+            # Las comillas triples permiten escribir consultas largas.
+            # en varias lineas para que el codigo sea mas organizado y facil de leer.
 
-            # "VALUES" indica los datos que serán almacenados en cada columna de la tabla.
-            # Los signos "?" funcionan como marcadores de posición.
-            # Python reemplazará automáticamente cada "?" por los valores enviados más abajo.
-            # El valor 'ACTIVO' está escrito directamente,
+            # "VALUES" indica los datos seran almacenados en cada columna de la tabal.
+            # Los signos "?" funcionan como marcadores de posicion.
+            # Python reemplazara automaticamente cada "?" por los valores enviados mas abajo
+            # El valor 'ACTIVO' esta escrito directamente,
             # por lo que todos los usuarios nuevos
-            # se registrarán inicialmente con ese estado.
-
-            # Aquí enviamos la información real que reemplazará cada marcador "?".
+            # se registraran inicialmente con ese estado.
+            
+            # Aqui enviamos la informacion real que reemplazara cada marcador "?"
             # El orden de los datos debe coincidir exactamente
-            # con el orden de las columnas y los signos "?".
+            # con el orden de las columnas y los signos "?"
 
-            # Relación entre cada "?" y los datos enviados:
-                # Primer  ? : self.nombre_completo
-                # Segundo ? : self.correo_electronico
-                # Tercer  ? : hash_seguro
-                # Cuarto  ? : self.rol
-                # Quinto  ? : self.aceptacion_terminos
-            # Esto permite insertar los datos de manera segura
+            # Relacion entre cada "?" y los datos enviados:
+                # Primer  ? → self.nombre_completo
+                # segundo ? → selg.correo_electronico
+                # Tercer  ? → hash_seguro
+                # Cuarto  ? → self.rol
+                # Quinto  ? → self.aceptacion_terminos
+            # Esto permite inserttar los datos de manera segura
             # y organizada en la base de datos.
-            cursor.execute('''
+            cursor.execute ('''
                 INSERT INTO usuarios (nombre_completo, correo_electronico,
                 contrasena_hash, rol, estado, aceptacion_terminos)
-                VALUES (?, ?, ?, ?, 'ACTIVO', ?)''',
-                (self.nombre_completo, self.correo_electronico, hash_seguro, self.rol, self.aceptacion_terminos))
+                VALUES (?,?,?,?, 'ACTIVO', ?)''',
+                (self.nombre_completo, self.correo_electronico, hash_seguro, self.rol , self.aceptacion_terminos))
 
-            # Guardamos permanentemente los cambios
-            # realizados en la base de datos.
-            # Sin "commit()", el nuevo usuario no quedaría almacenado.
-            conexion.commit()
+            # Guardamos premanetemente los cambios
+            # Realizados en la base de datos.
+            # Sin "commit()", el nueo usuario no quedaria almacendao.
+            conexion.commit ()
 
-            # Indicamos que el registro del usuario fue exitoso.
+            #indicamos que el registro del usuario fue exitoso.
             exito = True
 
-        # Capturamos cualquier error relacionado con SQLite durante el proceso de inserción.
+        # Capturamos cualquier error relacionado con SQLite durante el proceso de insercion.
         except sqlite3.Error as error_db:
 
             # Mostramos en consola el detalle del error ocurrido.
-            # La f-string permite insertar automáticamente
-            # el contenido de la variable "error_db" dentro del mensaje.
+            # La f-string permite insertar automaticamente
+            # El contenido de la variable "error_db" dentro del mensaje.
             print(f'# Error al insertar usuario: {error_db}')
 
-            # El bloque "finally" se ejecuta siempre, ocurra o no un error.
-            # Aquí cerramos la conexión para liberar recursos.
+        #El bloque "finally" se ejecuta siempre, ocurra o no un error.
+        # Aqui cerramos la conexion para liberar recursos.
         finally:
 
-            # Cerramos la conexión activa con la base de datos.
-            conexion.close()
+            # Cerramos la conexion activa con la base de datos.
+            conexion.close ()
 
-        # Devolvemos el valor de la variable "exito".
-        # - True : el usuario fue registrado correctamente.
-        # - False : ocurrió un error durante el registro.
+        # Devolvemos el valor de la variable "exito"
+            # - True → el usuario fue registrado correctamente.
+            # - False → ocurrio un error durante el registro.
         return exito
 
     # Definimos el método "validar_campos_ingreso".
     # Su función es verificar que el Cliente haya escrito
-    # tanto el correo electrónico como la contraseña
-    # antes de continuar con el proceso de inicio de sesión
+    # tanto el Correo electrónico como la Contraseña
+    # antes de continuar con el proceso de inicio de sesión. ESTUDIAR
     def validar_campos_ingreso(self):
 
-        # Verificamos que el campo "correo_electronico" no esté vacio
+        # Verificamos que el campo "correo_electronico" no esté vacio,
         # "strip()" elimina espacios en blanco al inicio y al final,
         # para que un usuario no engañe la validación escribiendo solo espacios.
-        if len(self.correo_electronico.strip()) == 0:
+        if len(self.correo_electronico.strip()) == 0 :
 
-            # Si está vacío, devolvemos:
-                # - False -> la validaación falló.
-                # - Un mensaje explicando el error.
-            return False, "[ALERTA] Bloqueado: El correo electrónico es obligatorio"
+            # Si está vacio, devolvemos:
+            #   - False → la validación falló.
+            #   - Un mensaje explicando el error.
+            return False, "[ALERTA] Bloqueado: El correo electronico es obligatorio"
 
-        # Verificamos que el campo "contrasena_plana" no esté vacío.
+        # Verificamos que el campo "contrasena_plana" no este vacio.
         if len(self.contrasena_plana.strip()) == 0:
 
-            # Si está vacía, devolvemos el mismo tipo de respuesta.
-            return False, "[ALERTA] Bloqueado: La contraseña es obligatoria"
+            # Si está vacia, devolvemos el mismo tipo de respuesta.
+            return False, "[ALERTA] Bloqueado: la contraseña es obligatoria"
 
         # Si ambos campos tienen contenido, devolvemos:
-            # - True -> la validación fue exitosa.
-            # - None -> no existe ningún mensaje de error.
+        #   - True → la validación fue exitosa.
+        #   - None → no existe ningún mensaje de error.
         return True, None
 
     # Definimos el método "validar_contrasena".
-    # Su función es comparar la contraseña que el cliente escribió
+    # Su función es comparar la contraseña que el Cliente escribió
     # en el formulario contra el hash guardado en la base de datos.
     def validar_contrasena(self):
 
-        # Importamos la función "obtener_conexion" dentro del método
-        # para evitar problemas de importación circular.
+        # Importamos la funcion "obtener_conexion" dentro del metodo
+        # para evitar problemas de importacion circular.
         from database.conexion import obtener_conexion
 
-        # Creamos una conexión activa con la base de datos.
+        # Creamos una conexion activa con la base de datos.
         conexion = obtener_conexion()
 
-        # Inicializamos la variable "coincide" en False.
+        # Inicializamos la variabale "coincide" en False.
         # Por defecto asumimos que la contraseña NO coincide.
         coincide = False
 
-        # Iniciamos un bloque "try" para mejorar posibles errores.
+        # Inicializamos un bloque "try" para manejar posibles errores.
         try:
 
             # Creamos un cursor para ejecutar instrucciones SQL.
             cursor = conexion.cursor()
 
-            # Consultamos el hash guardado para el correo ingresado.
-            cursor.execute('SELECT contrasena_hash FROM usuaeios WHERE correo_electronico = ?', 
-                        (self.correo_electronico,))
+            # Consultamos el hash guardado para el correo insgresado.
+            cursor.execute('SELECT contrasena_hash FROM usuarios WHERE correo_electronico = ?',(self.correo_electronico,))
 
             # Obtenemos el primer resultado de la consulta.
-            resultado = cursor.fetchone()
+            resultado= cursor.fetchone()
 
             # Si se encontró un registro con ese correo...
             if resultado:
 
-                # Extraemos el hash guardado del resultado
-                hash_guardado = resultado['contrasena_hash']
+                # Extraemos el hash guardado del resultado.
+                hash_guardado = resultado ['contrasena_hash']
 
                 # "check_password_hash" compara el hash guardado
-                # contra la contraseña en texto plano escrita por el cliente.
+                # contra la contraseña en texto plano escrita por el Cliente.
                 # Nunca se descifra el hash: se vuelve a cifrar la contraseña
                 # ingresada y se comparan ambos resultados.
                 if check_password_hash(hash_guardado, self.contrasena_plana):
@@ -492,7 +489,7 @@ class Usuario:
                     # Si coinciden, cambiamos la variable a True.
                     coincide = True
 
-            # Capturamos cualquier error relacionado co SQLite.
+        # Capturamos cualquier error relacionado con SQLite.
         except sqlite3.Error as error_db:
 
             # Mostramos el detalle del error en consola.
@@ -502,48 +499,48 @@ class Usuario:
         finally:
 
             # Cerramos la conexión activa con la base de datos.
-            conexion.close()
+            conexion.close ()
 
         # Devolvemos el valor de la variable "coincide".
-        # - True -> la contraseña ingresada es correcta.
-        # - False -> la contraseña ingresada es incorrecta.
+        #   - True  → la contraseña ingresada es correcta.
+        #   - False → la contraseña ingresada es incorrecta.
         return coincide
 
     # Definimos el método "verificar_estado_cuenta".
-    # Su función es consultar si la cuenta del cliente
+    # Su función es consultar si la cuenta del Cliente
     # se encuentra en estado "ACTIVO" en la base de datos.
     def verificar_estado_cuenta(self):
 
-        # Importamos la función "obtener_conexion"
+        # Importamos la función "obtener_conexion":
         from database.conexion import obtener_conexion
 
-        # Creamos una conexión activa con la base de datos.
+        # Creamos una conexion activa con la base de datos
         conexion = obtener_conexion()
 
-        # Inicializamos la variable activa en False.
-        # Por defecto asumimos que la cuenta no está activa.
+        # Inicializamos la variable "activa" en False.
+        # Por defecto asumimos que la cuenta NO está activa.
         activa = False
 
         # Iniciamos un bloque "try" para manejar posibles errores.
         try:
 
-            # Creamos un cursor para ejecutar instrucciones SQL.
-            cursor = conexion.cursor()
+            # Creamos un cursor para ejecutar instrucciones SQL
+            cursor = conexion.cursor ()
 
             # Consultamos el estado guardado para el correo ingresado.
-            cursor.execute('SELECT estado FROM usuarios WHERE correo_electronico = ?', 
-                        (self.correo_electronico,))
+            cursor.execute('SELECT estado FROM usuarios WHERE correo_electronico = ?',
+                            (self.correo_electronico,))
 
-            # Obtenemos el primer resultado de la consulta.
-            resultado = cursor.fetchone()
+            # Obtenemos el primer resultado de la consulta
+            resultado = cursor.fetchone ()
 
             # Si se encontró un registro y su estado es "ACTIVO"...
-            if resultado and resultado['estado'] == 'ACTIVO':
+            if resultado and resultado ['estado'] == 'ACTIVO':
 
                 # Cambiamos la variable a True.
                 activa = True
 
-            # Capturamos cualquie error relacionado con SQLite.
+        # Capturamos cualquier error relacionado con SQLite.
         except sqlite3.Error as error_db:
 
             # Mostramos el detalle del error en consola.
@@ -552,57 +549,61 @@ class Usuario:
         # El bloque "finally" se ejecuta siempre, ocurra o no un error.
         finally:
 
-            # Cerramos la conexión activa con la base de datos.
-            conexion.close()
+            # Cerramos la conexion activa con la base de datos.
+            conexion.close ()
 
-        # Devolvemos el valor de la variable "activa".
-            # - True -> la cuenta está activa y se puede acceder.
-            # - False -> la cuenta está inactiva y se bloquea el acceso.
+        # Devolvemos el valor de la variable "activa"
+        #   - True  → la cuenta está activa y puede acceder.
+        #   - False → la cuenta está inactiva y se bloquea el acceso.
         return activa
 
     # Definimos el método "cargar_perfil".
     # Su función es consultar la base de datos y cargar en el
-    # objeto los datos que el Controladdor necesita para crear
+    # objeto los datos que el Controlador necesita para crear
     # la sesión: id, nombre_completo y rol.
     def cargar_perfil(self):
 
-        # Importamos la función "obtener_conexion".
+        #Importamos la funcion "obtener_conexion".
         from database.conexion import obtener_conexion
 
-        # Creamos una conexión activa con la base de datos.
-        conexion = obtener_conexion()
+        # Creamos una conexion activa con la base de datos.
+        conexion =  obtener_conexion ()
 
         # Iniciamos un bloque "try" para manejar posibles errores.
-        try:
+        try: 
 
-            # Creamos un cursor para ejecutar SQL.
-            cursor = conexion.cursor()
+            # Creamos un cursor para ejecutar instrucciones SQL.
+            cursor = conexion.cursor ()
 
             # Consultamos id, nombre_completo y rol para el
             # correo ingresado. En este punto del flujo del
             # Controlador, ya se confirmó que el correo existe,
             # la contraseña coincide y la cuenta está activa.
             cursor.execute(
-                'SELECT id, nombre_completo, rol FROM usuarios WHERE correo_electronico=?', (self.correo_electronico,))
+                'SELECT id, nombre_completo, rol FROM usuarios WHERE correo_electronico = ?',
+                (self.correo_electronico,))
 
-            # Obtenemos el resultado de la consulta.
-            resultado = cursor.fetchone()
+            resultado = cursor.fetchone ()
 
             # Si se encontró el registro, cargamos sus datos
             # directamente en los atributos del objeto.
             if resultado:
-                self.id=resultado['id']
-                self.nombre_completo=resultado['nombre_completo']
-                self.rol=resultado['rol']
+                self.id = resultado['id']
+                self.nombre_completo= resultado ['nombre_completo']
+                self.rol = resultado['rol']
 
         # Capturamos cualquier error relacionado con SQLite.
         except sqlite3.Error as error_db:
 
             # Mostramos el detalle del error en consola.
-            print('f Error al cargar el perfil: {error_db}')
+            print(f'# Error al cargar el perfil: {error_db}')
 
-        # El bloque "finally" se ejecuta siempre, ocurra o no un error.
         finally:
 
-            # Cerramos la conexión activa con la base de datos.
+            # Cerramos la conexion activa con la base de datos.
             conexion.close()
+
+# ==========================================================
+# NOTA PARA EL APRENDIZ: Este modelo es el corazón de la seguridad del usuario.
+# Nunca guardamos la contraseña original, siempre el "hash_seguro".
+# ==========================================================
