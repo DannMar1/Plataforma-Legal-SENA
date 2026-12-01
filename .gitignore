@@ -1,3 +1,4 @@
 *.db
 env_legal/
 __pycache__/
+.env

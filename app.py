@@ -100,7 +100,7 @@ from flask import Flask, render_template, request, redirect, url_for, flash, ses
 from database.config import RUTA_BD, RUTA_SCHEMA
 
 # ───────────────────────────────────────────────────────────
-# Elemento:           from database.conexion import inicializar_bd
+# Elemento:           from database.conexion import inicializar_bd, obtener_conexion
 # Comentario técnico: Trae la función que crea las tablas de la base de datos y el administrador inicial.
 # Función técnica:    Asegurar que la base de datos esté lista antes de atender usuarios.
 # Rol arquitectónico: Une app.py con la capa de base de datos.
@@ -108,7 +108,7 @@ from database.config import RUTA_BD, RUTA_SCHEMA
 #   - inicializar_bd: función de conexion.py que ejecuta schema.sql y crea al administrador si no existe.
 #   - tabla: como una hoja de Excel: filas (registros) y columnas (datos).
 # ───────────────────────────────────────────────────────────
-from database.conexion import inicializar_bd
+from database.conexion import inicializar_bd, obtener_conexion
 
 # ───────────────────────────────────────────────────────────
 # Elemento:           from logic.usuario import Usuario
@@ -178,6 +178,9 @@ with app.app_context():
 from controllers.catalogo import catalogo_bp
 app.register_blueprint(catalogo_bp)
 # <<< FIN ADENDO INCREMENTO 4
+
+from controllers.recuperar import recuperar_bp, solicitar_recuperacion
+app.register_blueprint(recuperar_bp)
 
 # ==============================================================
 # RUTAS — INCREMENTO: REGISTRAR CLIENTE
@@ -477,9 +480,71 @@ def registro():
 #   - render_template('index.html'): arma la pantalla con el molde index.html de la carpeta templates.
 #   - return: termina la función y entrega la pantalla al navegador.
 # ───────────────────────────────────────────────────────────
+@app.template_filter('precio_cop')
+def formato_precio_cop(valor):
+    """Formatea un entero en pesos colombianos usando punto como separador de miles."""
+    try:
+        numero = int(valor)
+    except (TypeError, ValueError):
+        return '$0 COP'
+    return f'${numero:,}'.replace(',', '.') + ' COP'
+
+
 @app.route('/')
 def inicio():
-    return render_template('index.html')
+    conexion = obtener_conexion()
+    try:
+        plantillas = conexion.execute(
+            """
+            SELECT id, nombre, descripcion, categoria, precio, portada, estado
+            FROM plantillas
+            WHERE UPPER(estado) = ?
+            ORDER BY id ASC
+            """,
+            ('ACTIVO',),
+        ).fetchall()
+    finally:
+        conexion.close()
+
+    categorias = sorted({p['categoria'] for p in plantillas if p['categoria']})
+    return render_template('index.html', plantillas=plantillas, categorias=categorias)
+
+
+@app.route('/login')
+def login_alias():
+    return redirect(url_for('ingreso'))
+
+
+@app.route('/comprar/<int:id_plantilla>')
+def comprar_plantilla(id_plantilla):
+    if not session.get('cliente_id'):
+        return redirect(url_for('ingreso'))
+    return redirect(url_for('documento_detalle', id_plantilla=id_plantilla))
+
+
+@app.route('/documento/<int:id_plantilla>')
+def documento_detalle(id_plantilla):
+    if not session.get('cliente_id'):
+        return redirect(url_for('ingreso'))
+
+    conexion = obtener_conexion()
+    try:
+        plantilla = conexion.execute(
+            """
+            SELECT id, nombre, version, descripcion, categoria, precio, portada, estado
+            FROM plantillas
+            WHERE id = ? AND UPPER(estado) = ?
+            LIMIT 1
+            """,
+            (id_plantilla, 'ACTIVO'),
+        ).fetchone()
+    finally:
+        conexion.close()
+
+    if not plantilla:
+        return redirect(url_for('inicio'))
+
+    return render_template('documento_detalle.html', plantilla=plantilla)
 
 # ==============================================================
 # RUTA:PREGUNTAS FRECUENTES
@@ -857,10 +922,10 @@ def cerrar_sesion():
 #   - ruta temporal: ruta que se dejó lista mientras se construye la funcionalidad completa.
 #   - return: termina la función y entrega la pantalla al navegador.
 # ───────────────────────────────────────────────────────────
-@app.route('/recuperar')
+@app.route('/recuperar', methods=['GET', 'POST'])
 def recuperar():
 
-    return render_template('base.html')
+    return solicitar_recuperacion()
 
 # ==============================================================
 
@@ -880,4 +945,4 @@ def recuperar():
 # ───────────────────────────────────────────────────────────
 if __name__ == '__main__':
 
-    app.run(debug=True)
+    app.run(host='127.0.0.1', port=5000, debug=True)

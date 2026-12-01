@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block titulo_pestana %} Verificar código {% endblock %}
+
+{% block estilos_adicionales %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/registro.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/recuperar.css') }}">
+{% endblock %}
+
+{% block contenido %}
+<div class="contenedor-formulario">
+    <h2 class="titulo-formulario">Verificar código</h2>
+
+    <p class="rc-texto-informativo">
+        El código vence en 10 minutos.
+    </p>
+
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+    {% if mensajes %}
+    {% for categoria, mensaje in mensajes %}
+    {% if categoria == 'exito' %}
+    <div class="mensaje-exito">{{ mensaje }}</div>
+    {% elif categoria == 'error' %}
+    <div class="error-campo rc-error-visible">{{ mensaje }}</div>
+    {% elif categoria == 'excepcion' %}
+    <div class="mensaje-excepcion">{{ mensaje }}</div>
+    {% endif %}
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <form action="{{ url_for('recuperar.verificar') }}" method="POST" id="formulario-verificar" novalidate>
+        <div class="grupo-campo">
+            <label for="codigo" class="etiqueta-campo">
+                Código de verificación *
+            </label>
+            <input
+                type="text"
+                id="codigo"
+                name="codigo"
+                inputmode="numeric"
+                maxlength="6"
+                autocomplete="one-time-code"
+                class="input-campo rc-input-codigo{% if error_codigo %} input-error{% endif %}"
+                placeholder="000000"
+            >
+            <span class="error-campo{% if error_codigo %} rc-error-visible{% endif %}" id="error-codigo">{{ error_codigo or '' }}</span>
+        </div>
+
+        <button type="submit" id="boton-verificar-codigo" class="rc-boton-principal">
+            Verificar código
+        </button>
+    </form>
+
+    <form action="{{ url_for('recuperar.reenviar') }}" method="POST" id="formulario-reenviar" class="rc-acciones-reenviar">
+        <button
+            type="submit"
+            id="boton-reenviar"
+            class="rc-boton-secundario"
+            data-espera="{{ segundos_espera or 0 }}"
+            {% if segundos_espera and segundos_espera > 0 %}disabled{% endif %}
+        >
+            {% if segundos_espera and segundos_espera > 0 %}
+            Reenviar código ({{ segundos_espera }}s)
+            {% else %}
+            Reenviar código
+            {% endif %}
+        </button>
+    </form>
+
+    <a href="{{ url_for('recuperar') }}" class="enlace-secundario">
+        Ingresar otro correo
+    </a>
+    <a href="{{ url_for('ingreso') }}" class="enlace-secundario">
+        Volver a Iniciar sesión
+    </a>
+</div>
+
+<script src="{{ url_for('static', filename='js/recuperar_validaciones.js') }}"></script>
+{% endblock %}

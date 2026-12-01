@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block titulo_pestana %} Contraseña actualizada {% endblock %}
+
+{% block estilos_adicionales %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/registro.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/recuperar.css') }}">
+{% endblock %}
+
+{% block contenido %}
+<div class="contenedor-formulario">
+    <p class="rc-mensaje-final">
+        Tu contraseña ha sido actualizada correctamente. Ya puedes cerrar esta página.
+    </p>
+</div>
+{% endblock %}

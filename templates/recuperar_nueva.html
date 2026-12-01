@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block titulo_pestana %} Nueva contraseña {% endblock %}
+
+{% block estilos_adicionales %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/registro.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/recuperar.css') }}">
+{% endblock %}
+
+{% block contenido %}
+<div class="contenedor-formulario">
+    <h2 class="titulo-formulario">Nueva contraseña</h2>
+
+    <p class="rc-texto-informativo">
+        Define tu nueva contraseña (mínimo 8 caracteres).
+    </p>
+
+    <form action="{{ url_for('recuperar.nueva') }}" method="POST" id="formulario-nueva" novalidate>
+        <div class="grupo-campo">
+            <label for="contrasena" class="etiqueta-campo">
+                Contraseña *
+            </label>
+            <input
+                type="password"
+                id="contrasena"
+                name="contrasena"
+                class="input-campo{% if errores.get('contrasena') %} input-error{% endif %}"
+                placeholder="Mínimo 8 caracteres"
+                value=""
+            >
+            <span class="error-campo{% if errores.get('contrasena') %} rc-error-visible{% endif %}" id="error-contrasena">{{ errores.get('contrasena', '') }}</span>
+        </div>
+
+        <div class="grupo-campo">
+            <label for="confirmar_contrasena" class="etiqueta-campo">
+                Confirmar contraseña *
+            </label>
+            <input
+                type="password"
+                id="confirmar_contrasena"
+                name="confirmar_contrasena"
+                class="input-campo{% if errores.get('confirmar_contrasena') %} input-error{% endif %}"
+                placeholder="Repita su contraseña"
+                value=""
+            >
+            <span class="error-campo{% if errores.get('confirmar_contrasena') %} rc-error-visible{% endif %}" id="error-confirmar_contrasena">{{ errores.get('confirmar_contrasena', '') }}</span>
+        </div>
+
+        <button type="submit" id="boton-guardar-contrasena" class="rc-boton-principal">
+            Guardar contraseña
+        </button>
+    </form>
+</div>
+
+<script src="{{ url_for('static', filename='js/recuperar_validaciones.js') }}"></script>
+{% endblock %}

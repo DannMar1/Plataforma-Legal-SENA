@@ -487,3 +487,20 @@ CREATE TABLE IF NOT EXISTS plantillas (
 );
 
 -- <<< FIN ADENDO INCREMENTO 4
+
+-- ===========================================================
+-- TABLA NUEVA: codigos_recuperacion (Recuperar contraseña)
+-- ===========================================================
+CREATE TABLE IF NOT EXISTS codigos_recuperacion (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_cliente INTEGER NOT NULL,
+    codigo_hash TEXT NOT NULL,
+    fecha_creacion TEXT NOT NULL,
+    fecha_expiracion TEXT NOT NULL,
+    intentos_fallidos INTEGER NOT NULL DEFAULT 0,
+    usado INTEGER NOT NULL DEFAULT 0,
+    verificado INTEGER NOT NULL DEFAULT 0,
+    fecha_verificacion TEXT DEFAULT NULL,
+    consumido INTEGER NOT NULL DEFAULT 0,
+    FOREIGN KEY (id_cliente) REFERENCES usuarios(id)
+);

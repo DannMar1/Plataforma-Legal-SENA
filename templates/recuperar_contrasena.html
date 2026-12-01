@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block titulo_pestana %} Recuperar contraseña {% endblock %}
+
+{% block estilos_adicionales %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/registro.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/recuperar.css') }}">
+{% endblock %}
+
+{% block contenido %}
+<div class="contenedor-formulario">
+    <h2 class="titulo-formulario">Recuperar contraseña</h2>
+
+    <p class="rc-texto-informativo">
+        Ingresa el correo electrónico asociado a tu cuenta para enviarte un código de verificación.
+    </p>
+
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+    {% if mensajes %}
+    {% for categoria, mensaje in mensajes %}
+    {% if categoria == 'exito' %}
+    <div class="mensaje-exito">{{ mensaje }}</div>
+    {% elif categoria == 'error' %}
+    <div class="error-campo rc-error-visible">{{ mensaje }}</div>
+    {% elif categoria == 'excepcion' %}
+    <div class="mensaje-excepcion">{{ mensaje }}</div>
+    {% endif %}
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <form action="{{ url_for('recuperar') }}" method="POST" id="formulario-solicitar" novalidate>
+        <div class="grupo-campo">
+            <label for="correo_electronico" class="etiqueta-campo">
+                Correo electrónico *
+            </label>
+            <input
+                type="email"
+                id="correo_electronico"
+                name="correo_electronico"
+                class="input-campo{% if error_correo %} input-error{% endif %}"
+                placeholder="ejemplo@correo.com"
+                value="{{ correo_ingresado or '' }}"
+            >
+            <span class="error-campo{% if error_correo %} rc-error-visible{% endif %}" id="error-correo_electronico">{{ error_correo or '' }}</span>
+        </div>
+
+        <button type="submit" id="boton-enviar-codigo" class="rc-boton-principal">
+            Enviar código
+        </button>
+    </form>
+
+    <a href="{{ url_for('ingreso') }}" class="enlace-secundario">
+        Volver a Iniciar sesión
+    </a>
+</div>
+
+<script src="{{ url_for('static', filename='js/recuperar_validaciones.js') }}"></script>
+{% endblock %}

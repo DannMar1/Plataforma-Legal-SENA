@@ -1,0 +1,81 @@
+/* ============================================================== */
+/* ARCHIVO: recuperar.css                                         */
+/* FUNCIÓN: Estilos específicos del módulo "Recuperar contraseña" */
+/* NOTA:    Usa solo clases prefijadas con "rc-" y colores del    */
+/*          sistema sin selectores globales.                      */
+/* ============================================================== */
+
+.rc-texto-informativo {
+    font-size: 0.9rem;
+    color: #666666;
+    text-align: center;
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+.rc-boton-principal {
+    width: 100%;
+    background-color: #1F4E79;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.rc-boton-principal:hover {
+    background-color: #163A5C;
+}
+
+.rc-acciones-reenviar {
+    margin-top: 12px;
+}
+
+.rc-boton-secundario {
+    width: 100%;
+    background-color: #FFFFFF;
+    color: #1F4E79;
+    border: 1px solid #1F4E79;
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.rc-boton-secundario:hover:not(:disabled) {
+    background-color: #F5F5F7;
+}
+
+.rc-boton-secundario:disabled {
+    color: #666666;
+    border-color: #E5E5E5;
+    background-color: #F5F5F7;
+    cursor: not-allowed;
+}
+
+.rc-input-codigo {
+    letter-spacing: 0.25em;
+    text-align: center;
+    font-weight: 600;
+}
+
+.rc-error-visible {
+    display: block;
+}
+
+.rc-mensaje-final {
+    font-size: 1rem;
+    color: #2E7D32;
+    background-color: #E8F5E9;
+    border-left: 4px solid #2E7D32;
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+    font-weight: 500;
+    line-height: 1.5;
+}

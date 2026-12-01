@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block contenido %}
+<div class="contenedor">
+    <!-- 2) ENCABEZADO -->
+    <section class="encabezado">
+        <h1 class="encabezado__titulo">Documentos legales con validez jurídica.</h1>
+        <p class="encabezado__subtitulo">Plantillas redactadas por abogados expertos</p>
+    </section>
+
+    <!-- 3) BARRA DE BÚSQUEDA -->
+    <div class="busqueda-contenedor">
+        <div class="busqueda" role="search">
+            <input
+                type="search"
+                id="busqueda-plantillas"
+                class="busqueda__input"
+                placeholder="Busque el documento que requiere."
+                aria-label="Busque el documento que requiere"
+            >
+            <svg class="busqueda__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- 4) SECCIÓN NUESTRAS PLANTILLAS + FILTROS -->
+    <section class="seccion-plantillas" aria-labelledby="titulo-plantillas">
+        <div class="seccion-plantillas__cabecera">
+            <h2 id="titulo-plantillas" class="seccion-plantillas__titulo">Nuestras Plantillas</h2>
+
+            <div class="filtros">
+                <div class="filtro-envoltorio">
+                    <label for="filtro-categoria" class="solo-lectura">Categoría</label>
+                    <select id="filtro-categoria" class="filtro-select" aria-label="Categoría">
+                        <option value="todas">Categoría: Todas</option>
+                        <option value="Contratos">Contratos</option>
+                        <option value="Tutelas">Tutelas</option>
+                        <option value="Derechos de petición">Derechos de petición</option>
+                        <option value="Otras">Otras</option>
+                    </select>
+                    <svg class="filtro-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9"/>
+                    </svg>
+                </div>
+
+                <div class="filtro-envoltorio">
+                    <label for="orden-precio" class="solo-lectura">Ordenar por precio</label>
+                    <select id="orden-precio" class="filtro-select" aria-label="Ordenar por precio">
+                        <option value="sin-orden">Ordenar por precio: Sin orden</option>
+                        <option value="asc">Menor a mayor</option>
+                        <option value="desc">Mayor a menor</option>
+                    </select>
+                    <svg class="filtro-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5) CARRUSEL -->
+        <div class="carrusel" id="carrusel-plantillas">
+            <button
+                type="button"
+                id="flecha-izquierda"
+                class="carrusel__flecha carrusel__flecha--izquierda"
+                aria-label="Plantillas anteriores"
+            >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="15 18 9 12 15 6"/>
+                </svg>
+            </button>
+
+            <div class="carrusel__pista" id="pista-carrusel">
+                {% for plantilla in plantillas %}
+                <article
+                    class="tarjeta"
+                    data-nombre="{{ plantilla.nombre }}"
+                    data-categoria="{{ plantilla.categoria }}"
+                    data-precio="{{ plantilla.precio }}"
+                >
+                    <div class="tarjeta__miniatura">
+                        <img
+                            src="{{ url_for('static', filename=plantilla.imagen) }}"
+                            alt="{{ plantilla.nombre }}"
+                            class="tarjeta__imagen"
+                        >
+                    </div>
+
+                    <h3 class="tarjeta__nombre">{{ plantilla.nombre }}</h3>
+
+                    <div class="tarjeta__pie">
+                        <p class="tarjeta__precio">{{ plantilla.precio | precio_cop }}</p>
+                        <button type="button" class="tarjeta__boton">Comprar</button>
+                        <div class="tarjeta__acciones-admin"></div>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+
+            <button
+                type="button"
+                id="flecha-derecha"
+                class="carrusel__flecha carrusel__flecha--derecha"
+                aria-label="Plantillas siguientes"
+            >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6"/>
+                </svg>
+            </button>
+        </div>
+
+        <p id="mensaje-sin-resultados" class="sin-resultados" hidden>No se encontraron plantillas</p>
+    </section>
+</div>
+{% endblock %}
