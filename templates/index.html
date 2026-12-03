@@ -99,7 +99,7 @@
                     <div class="tienda-tarjeta__pie">
                         <p class="tienda-tarjeta__precio">{{ plantilla.precio | precio_cop }}</p>
                         <a
-                            href="{{ url_for('comprar_plantilla', id_plantilla=plantilla.id) }}"
+                            href="{{ url_for('detalle_plantilla.ver_detalle', id=plantilla.id) }}"
                             class="tienda-tarjeta__boton"
                         >Comprar</a>
                         <div class="tienda-tarjeta__acciones-admin"></div>

@@ -4182,3 +4182,57 @@ class Plantilla:
             # ───────────────────────────────────────────────────────────
             if conexion:
                 conexion.close()
+
+    # ───────────────────────────────────────────────────────────
+    # Elemento:           Método estático obtener_detalle_activo(id_plantilla)
+    # Comentario técnico: Consulta en una sola sentencia los datos públicos de presentación de una plantilla activa.
+    # Función técnica:    Entregar nombre, descripción, categoría, precio y portada sin exponer archivo_word (RN01, RF07, RNF04).
+    # Rol arquitectónico: Consulta de lectura del módulo "Detalle de Plantilla" en la capa Modelo.
+    # ───────────────────────────────────────────────────────────
+    @staticmethod
+    def obtener_detalle_activo(id_plantilla):
+        """Retorna (True, dict) con datos de presentación de una plantilla ACTIVA, o (False, NO_EXISTE/ERROR_BD)."""
+        from database.conexion import obtener_conexion
+
+        if isinstance(id_plantilla, bool):
+            return False, NO_EXISTE
+        try:
+            id_entero = int(id_plantilla)
+        except (TypeError, ValueError):
+            return False, NO_EXISTE
+        if id_entero <= 0:
+            return False, NO_EXISTE
+
+        conexion = None
+        try:
+            conexion = obtener_conexion()
+            cursor = conexion.cursor()
+            cursor.execute(
+                """SELECT id, nombre, descripcion, categoria, precio, portada
+                   FROM plantillas
+                   WHERE id = ? AND UPPER(estado) = ?
+                   LIMIT 1""",
+                (id_entero, "ACTIVO"),
+            )
+            fila = cursor.fetchone()
+
+            if fila is None:
+                return False, NO_EXISTE
+
+            detalle = {
+                "id": fila["id"],
+                "nombre": fila["nombre"],
+                "descripcion": fila["descripcion"],
+                "categoria": fila["categoria"],
+                "precio": int(fila["precio"]),
+                "portada": fila["portada"],
+            }
+            return True, detalle
+
+        except sqlite3.Error as error_bd:
+            print(f"# Error al consultar detalle de plantilla: {error_bd}")
+            return False, ERROR_BD
+
+        finally:
+            if conexion:
+                conexion.close()

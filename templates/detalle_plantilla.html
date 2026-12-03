@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block titulo_pestana %} {{ plantilla.nombre if plantilla else 'Documento no disponible' }} {% endblock %}
+
+{% block estilos_adicionales %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tienda_carrusel.css') }}">
+{% endblock %}
+
+{% block contenido %}
+<div class="tienda-contenedor detalle-contenedor">
+    {% if no_disponible or not plantilla %}
+    <section class="detalle-no-disponible" aria-labelledby="detalle-aviso-titulo">
+        <h1 id="detalle-aviso-titulo" class="detalle-no-disponible__titulo">{{ mensaje_aviso or 'Documento no disponible' }}</h1>
+        <div class="detalle-acciones detalle-acciones--centradas">
+            <a href="{{ url_tienda or url_for('inicio') }}" class="detalle-boton-regresar">Volver a la tienda</a>
+        </div>
+    </section>
+    {% else %}
+    {% set ruta_institucional = url_for('static', filename=imagen_institucional or 'img/logo/logo.svg') %}
+    <article class="detalle-tarjeta">
+        <div class="detalle-portada">
+            {% if portada_existe and plantilla.portada %}
+            <img
+                src="{{ url_for('static', filename='plantillas/' + plantilla.portada) }}"
+                alt="Portada de {{ plantilla.nombre }}"
+                class="detalle-portada__imagen"
+                onerror="this.onerror=null; this.src='{{ ruta_institucional }}'; this.classList.add('detalle-portada__imagen--institucional');"
+            >
+            {% else %}
+            <img
+                src="{{ ruta_institucional }}"
+                alt="Portada de {{ plantilla.nombre }}"
+                class="detalle-portada__imagen detalle-portada__imagen--institucional"
+            >
+            {% endif %}
+        </div>
+
+        <div class="detalle-info">
+            <span class="detalle-categoria">{{ plantilla.categoria }}</span>
+            <h1 class="detalle-titulo">{{ plantilla.nombre }}</h1>
+            <p class="detalle-descripcion">{{ plantilla.descripcion }}</p>
+            <p class="detalle-precio">{{ plantilla.precio | precio_cop }}</p>
+
+            <div class="detalle-acciones">
+                <button type="button" class="detalle-boton-comprar" aria-disabled="true">Comprar</button>
+                <a href="{{ url_for('inicio') }}" class="detalle-boton-regresar">Regresar</a>
+            </div>
+        </div>
+    </article>
+    {% endif %}
+</div>
+{% endblock %}

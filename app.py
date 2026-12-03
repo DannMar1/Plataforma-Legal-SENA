@@ -182,6 +182,11 @@ app.register_blueprint(catalogo_bp)
 from controllers.recuperar import recuperar_bp, solicitar_recuperacion
 app.register_blueprint(recuperar_bp)
 
+# >>> INICIO ADENDO — Módulo Detalle de Plantilla (Controlador)
+from controllers.detalle_plantilla import detalle_plantilla_bp
+app.register_blueprint(detalle_plantilla_bp)
+# <<< FIN ADENDO — Módulo Detalle de Plantilla
+
 # ==============================================================
 # RUTAS — INCREMENTO: REGISTRAR CLIENTE
 # ==============================================================
