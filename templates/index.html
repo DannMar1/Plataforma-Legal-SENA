@@ -102,7 +102,15 @@
                             href="{{ url_for('detalle_plantilla.ver_detalle', id=plantilla.id) }}"
                             class="tienda-tarjeta__boton"
                         >Comprar</a>
-                        <div class="tienda-tarjeta__acciones-admin"></div>
+                        <div class="tienda-tarjeta__acciones-admin">
+                            {% if session.get('rol') == 'ADMINISTRADOR' %}
+                            <button
+                                type="button"
+                                class="tienda-tarjeta__boton-eliminar"
+                                {% if plantillas_con_compras and plantillas_con_compras.get(plantilla.id) %}disabled title="No se puede eliminar: tiene compras completadas"{% endif %}
+                            >Eliminar</button>
+                            {% endif %}
+                        </div>
                     </div>
                 </article>
                 {% endfor %}

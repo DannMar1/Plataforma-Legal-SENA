@@ -504,3 +504,15 @@ CREATE TABLE IF NOT EXISTS codigos_recuperacion (
     consumido INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (id_cliente) REFERENCES usuarios(id)
 );
+
+-- Tabla de compras de plantillas (módulo Compras)
+CREATE TABLE IF NOT EXISTS compras (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    cliente_id INTEGER NOT NULL,
+    plantilla_id INTEGER NOT NULL,
+    precio INTEGER NOT NULL CHECK (precio >= 0),
+    fecha_hora TEXT NOT NULL DEFAULT (datetime('now')),
+    estado TEXT NOT NULL CHECK (estado IN ('Completada', 'Fallida')),
+    FOREIGN KEY (cliente_id) REFERENCES usuarios (id),
+    FOREIGN KEY (plantilla_id) REFERENCES plantillas (id)
+);

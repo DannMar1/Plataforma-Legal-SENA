@@ -190,3 +190,40 @@ document.addEventListener('click', function() {
     menu.classList.remove('abierto');
     });
 });
+
+// Control del menú hamburguesa en dispositivos móviles
+document.addEventListener('DOMContentLoaded', function () {
+    const botonHamburguesa = document.getElementById('boton-hamburguesa');
+    const menuMovil = document.getElementById('menu-movil');
+
+    if (!botonHamburguesa || !menuMovil) {
+        return;
+    }
+
+    const cerrarMenuMovil = function () {
+        menuMovil.classList.remove('abierto');
+        botonHamburguesa.setAttribute('aria-expanded', 'false');
+    };
+
+    botonHamburguesa.addEventListener('click', function (evento) {
+        evento.stopPropagation();
+        const estaAbierto = menuMovil.classList.toggle('abierto');
+        botonHamburguesa.setAttribute('aria-expanded', estaAbierto ? 'true' : 'false');
+    });
+
+    menuMovil.addEventListener('click', function (evento) {
+        evento.stopPropagation();
+    });
+
+    document.addEventListener('click', function () {
+        if (menuMovil.classList.contains('abierto')) {
+            cerrarMenuMovil();
+        }
+    });
+
+    document.addEventListener('keydown', function (evento) {
+        if (evento.key === 'Escape' && menuMovil.classList.contains('abierto')) {
+            cerrarMenuMovil();
+        }
+    });
+});

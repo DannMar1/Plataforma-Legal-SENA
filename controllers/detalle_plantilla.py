@@ -7,9 +7,10 @@
 import os
 import traceback
 
-from flask import Blueprint, render_template, url_for  # type: ignore
+from flask import Blueprint, render_template, session, url_for  # type: ignore
 
 from database.config import RUTA_PORTADAS
+from logic.compra import plantilla_comprada_por
 from logic.plantilla import ERROR_BD, Plantilla
 
 detalle_plantilla_bp = Blueprint(
@@ -65,6 +66,17 @@ def ver_detalle(id):
             return _renderizar_no_disponible(MSJ_DOCUMENTO_NO_DISPONIBLE, 404)
 
         portada_existe = _portada_en_disco(resultado.get('portada'))
+        sesion_iniciada = bool(session.get('cliente_id'))
+        ya_comprada = (
+            plantilla_comprada_por(session['cliente_id'], id)
+            if sesion_iniciada
+            else False
+        )
+        url_login = (
+            None
+            if sesion_iniciada
+            else url_for('ingreso', next=url_for('detalle_plantilla.ver_detalle', id=id))
+        )
 
         return render_template(
             'detalle_plantilla.html',
@@ -74,6 +86,9 @@ def ver_detalle(id):
             no_disponible=False,
             mensaje_aviso=None,
             url_tienda=url_for('inicio'),
+            sesion_iniciada=sesion_iniciada,
+            ya_comprada=ya_comprada,
+            url_login=url_login,
         )
 
     except Exception:

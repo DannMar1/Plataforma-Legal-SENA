@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block titulo_pestana %} Mis compras {% endblock %}
+
+{% block estilos_adicionales %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tienda_carrusel.css') }}">
+{% endblock %}
+
+{% block contenido %}
+<div class="tienda-contenedor compra-contenedor">
+    <section class="compra-tarjeta" aria-labelledby="mis-compras-titulo">
+        <h1 id="mis-compras-titulo" class="compra-titulo">Mis compras</h1>
+
+        {% with mensajes = get_flashed_messages(with_categories=true) %}
+            {% if mensajes %}
+                {% for categoria, mensaje in mensajes %}
+                <p class="compra-precio-unitario">{{ mensaje }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if compras %}
+        <div class="mis-compras-lista">
+            {% for compra in compras %}
+            <article class="mis-compras-item">
+                <div>
+                    <span class="detalle-categoria">{{ compra.plantilla_categoria }}</span>
+                    <h2 class="compra-nombre">{{ compra.plantilla_nombre }}</h2>
+                    <p class="compra-precio-unitario">
+                        <strong>Compra #{{ compra.id }}</strong> · {{ compra.precio | precio_cop }} · {{ compra.fecha_hora }}
+                    </p>
+                </div>
+                <a href="{{ url_for('compras.descargar', plantilla_id=compra.plantilla_id) }}" class="detalle-boton-comprar detalle-boton-comprar--activo">
+                    Descargar
+                </a>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="tienda-sin-resultados">Aún no has realizado compras.</p>
+        <div class="detalle-acciones detalle-acciones--centradas">
+            <a href="{{ url_for('inicio') }}" class="detalle-boton-regresar">Volver a la tienda</a>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

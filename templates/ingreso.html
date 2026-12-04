@@ -178,6 +178,7 @@ definida en "base.html" y podrá sobrescribir los bloques definidos en dicha pla
             las credenciales de inicio de sesión y enviarlas al endpoint "ingreso".
         -->
     <form action="{{ url_for('ingreso') }}" method="POST" id="formulario-ingreso" novalidate>
+        <input type="hidden" name="next" value="{{ retorno or '' }}">
 
         <!-- Campo: Correo electrónico -->
         <!-- div: Elemento contenedor utilizado para agrupar los elementos relacionados

@@ -900,3 +900,136 @@ Permite modificar temporalmente la apariencia del enlace durante la interacción
     #000000: Valor hexdacimal que representa el color negro. */
     color: #000000;
 }
+
+/* ========================================================
+   MENÚ HAMBURGUESA RESPONSIVO (SOLO MÓVILES <= 768px)
+   ======================================================== */
+.boton-hamburguesa {
+    display: none;
+}
+
+.menu-movil {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .encabezado-principal {
+        padding: 10px 0;
+        height: auto;
+        position: relative;
+        z-index: 1000;
+    }
+
+    .contenedor-navegacion {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 20px;
+    }
+
+    .menu-visitante,
+    .zona-acceso {
+        display: none;
+    }
+
+    .boton-hamburguesa {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        border: 1px solid #E5E7EB;
+        background-color: #FFFFFF;
+        color: #1F3F66;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .boton-hamburguesa:hover,
+    .boton-hamburguesa[aria-expanded="true"] {
+        background-color: #F4F5F7;
+        border-color: #1F3F66;
+    }
+
+    .menu-movil {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background-color: #FFFFFF;
+        border-top: 1px solid #E5E7EB;
+        border-bottom: 1px solid #E5E7EB;
+        box-shadow: 0 12px 24px rgba(17, 24, 39, 0.12);
+        padding: 0 20px;
+        max-height: 0;
+        opacity: 0;
+        overflow: hidden;
+        pointer-events: none;
+        transition: max-height 0.25s ease, opacity 0.2s ease, padding 0.25s ease;
+        z-index: 1000;
+    }
+
+    .menu-movil.abierto {
+        max-height: 440px;
+        opacity: 1;
+        padding: 14px 20px 18px;
+        pointer-events: auto;
+    }
+
+    .menu-movil__enlace {
+        display: block;
+        padding: 10px 12px;
+        border-radius: 8px;
+        font-size: 0.96rem;
+        font-weight: 500;
+        color: #4B5563;
+        text-decoration: none;
+        transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .menu-movil__enlace:hover {
+        background-color: #F4F5F7;
+        color: #111827;
+    }
+
+    .menu-movil__enlace.activo {
+        color: #1F3F66;
+        font-weight: 700;
+        background-color: rgba(31, 63, 102, 0.08);
+    }
+
+    .menu-movil__enlace--destacado {
+        background-color: #1F3F66;
+        color: #FFFFFF;
+        text-align: center;
+        border-radius: 9999px;
+        margin-top: 4px;
+    }
+
+    .menu-movil__enlace--destacado:hover,
+    .menu-movil__enlace--destacado.activo {
+        background-color: #162e4b;
+        color: #FFFFFF;
+    }
+
+    .menu-movil__enlace--cerrar {
+        color: #B91C1C;
+    }
+
+    .menu-movil__separador {
+        height: 1px;
+        background-color: #E5E7EB;
+        margin: 6px 0;
+    }
+
+    .menu-movil__saludo {
+        padding: 6px 12px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #111827;
+    }
+}

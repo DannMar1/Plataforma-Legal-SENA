@@ -81,6 +81,8 @@ if sys.stderr and hasattr(sys.stderr, 'reconfigure'):
 #   - HTML: lenguaje con el que se escriben las páginas web.
 # ───────────────────────────────────────────────────────────
 from flask import Flask, render_template, request, redirect, url_for, flash, session # type: ignore
+import re
+from urllib.parse import urlparse
 
 # ==============================================================
 # IMPORTS — INCREMENTO: REGISTRAR CLIENTE
@@ -181,6 +183,9 @@ app.register_blueprint(catalogo_bp)
 
 from controllers.recuperar import recuperar_bp, solicitar_recuperacion
 app.register_blueprint(recuperar_bp)
+
+from controllers.compras import compras_bp
+app.register_blueprint(compras_bp)
 
 # >>> INICIO ADENDO — Módulo Detalle de Plantilla (Controlador)
 from controllers.detalle_plantilla import detalle_plantilla_bp
@@ -512,7 +517,14 @@ def inicio():
         conexion.close()
 
     categorias = sorted({p['categoria'] for p in plantillas if p['categoria']})
-    return render_template('index.html', plantillas=plantillas, categorias=categorias)
+    from logic.compra import plantilla_tiene_compras
+    plantillas_con_compras = {p['id']: plantilla_tiene_compras(p['id']) for p in plantillas}
+    return render_template(
+        'index.html',
+        plantillas=plantillas,
+        categorias=categorias,
+        plantillas_con_compras=plantillas_con_compras,
+    )
 
 
 @app.route('/login')
@@ -520,36 +532,23 @@ def login_alias():
     return redirect(url_for('ingreso'))
 
 
-@app.route('/comprar/<int:id_plantilla>')
-def comprar_plantilla(id_plantilla):
-    if not session.get('cliente_id'):
-        return redirect(url_for('ingreso'))
-    return redirect(url_for('documento_detalle', id_plantilla=id_plantilla))
+_PATRON_RETORNO_DETALLE = re.compile(r'^/(?:(?:plantilla|comprar|descargar)/\d+|mis-compras)$')
 
 
-@app.route('/documento/<int:id_plantilla>')
-def documento_detalle(id_plantilla):
-    if not session.get('cliente_id'):
-        return redirect(url_for('ingreso'))
-
-    conexion = obtener_conexion()
-    try:
-        plantilla = conexion.execute(
-            """
-            SELECT id, nombre, version, descripcion, categoria, precio, portada, estado
-            FROM plantillas
-            WHERE id = ? AND UPPER(estado) = ?
-            LIMIT 1
-            """,
-            (id_plantilla, 'ACTIVO'),
-        ).fetchone()
-    finally:
-        conexion.close()
-
-    if not plantilla:
-        return redirect(url_for('inicio'))
-
-    return render_template('documento_detalle.html', plantilla=plantilla)
+def _validar_retorno_detalle(destino):
+    """Valida que el parámetro de retorno sea una ruta interna /plantilla/<número> (RNF04)."""
+    if not destino or not isinstance(destino, str):
+        return None
+    if any(ord(c) < 32 or ord(c) == 127 for c in destino):
+        return None
+    if not destino.startswith('/') or destino.startswith('//') or '\\' in destino:
+        return None
+    parsed = urlparse(destino)
+    if parsed.scheme or parsed.netloc or parsed.params or parsed.query or parsed.fragment:
+        return None
+    if not _PATRON_RETORNO_DETALLE.fullmatch(parsed.path):
+        return None
+    return parsed.path
 
 # ==============================================================
 # RUTA:PREGUNTAS FRECUENTES
@@ -657,6 +656,10 @@ def ingreso():
 
         return redirect(url_for('inicio'))
 
+    retorno = _validar_retorno_detalle(
+        request.form.get('next', '') if request.method == 'POST' else request.args.get('next', '')
+    )
+
     # ───────────────────────────────────────────────────────────
     # Elemento:           if request.method == 'GET': return render_template('ingreso.html')
     # Comentario técnico: Si el navegador solo pide la pantalla, muestra el formulario de ingreso.
@@ -668,7 +671,10 @@ def ingreso():
     # ───────────────────────────────────────────────────────────
     if request.method == 'GET':
 
-        return render_template('ingreso.html')
+        return render_template('ingreso.html', retorno=retorno or '')
+
+    def _url_reintento_ingreso():
+        return url_for('ingreso', next=retorno) if retorno else url_for('ingreso')
 
     # ───────────────────────────────────────────────────────────
     # Elemento:           if request.method == 'POST':
@@ -731,7 +737,7 @@ def ingreso():
 
             flash(mensaje_campos, 'excepcion')
 
-            return redirect(url_for('ingreso'))
+            return redirect(_url_reintento_ingreso())
 
         # ───────────────────────────────────────────────────────────
         # Elemento:           formato_ok, mensaje_formato = usuario.validar_formato_correo()
@@ -756,7 +762,7 @@ def ingreso():
 
             flash(mensaje_formato, 'excepcion')
 
-            return redirect(url_for('ingreso'))
+            return redirect(_url_reintento_ingreso())
 
         # ───────────────────────────────────────────────────────────
         # Elemento:           existe = usuario.validar_unicidad_correo()
@@ -782,7 +788,7 @@ def ingreso():
 
             flash('El Correo electrónico no se encuentra registrado, por favor verifique el correo ingresado', 'excepcion')
 
-            return redirect(url_for('ingreso'))
+            return redirect(_url_reintento_ingreso())
 
         # ───────────────────────────────────────────────────────────
         # Elemento:           coincide = usuario.validar_contrasena()
@@ -808,7 +814,7 @@ def ingreso():
 
             flash('Contraseña incorrecta, por favor verifique la contraseña ingresada', 'excepcion')
 
-            return redirect(url_for('ingreso'))
+            return redirect(_url_reintento_ingreso())
 
         # ───────────────────────────────────────────────────────────
         # Elemento:           activa = usuario.verificar_estado_cuenta()
@@ -832,7 +838,7 @@ def ingreso():
 
             flash('La cuenta se encuentra desactivada. Para más información, comuníquese con el área de soporte.', 'excepcion')
 
-            return redirect(url_for('ingreso'))
+            return redirect(_url_reintento_ingreso())
 
         # ───────────────────────────────────────────────────────────
         # Elemento:           usuario.cargar_perfil()
@@ -881,7 +887,7 @@ def ingreso():
         # Diccionario:
         #   - redirect(url_for('inicio')): ordena al navegador ir a la página principal.
         # ───────────────────────────────────────────────────────────
-        return redirect(url_for('inicio'))
+        return redirect(retorno or url_for('inicio'))
 
 # ───────────────────────────────────────────────────────────
 # Elemento:           @app.route('/cerrar-sesion') y def cerrar_sesion()

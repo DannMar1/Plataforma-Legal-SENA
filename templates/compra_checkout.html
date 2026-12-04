@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block titulo_pestana %} Checkout — {{ plantilla.nombre }} {% endblock %}
+
+{% block estilos_adicionales %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tienda_carrusel.css') }}">
+{% endblock %}
+
+{% block contenido %}
+<div class="tienda-contenedor compra-contenedor">
+    <section class="compra-tarjeta" aria-labelledby="checkout-titulo">
+        <h1 id="checkout-titulo" class="compra-titulo">Resumen del pedido</h1>
+
+        <div class="compra-resumen">
+            <div class="compra-portada">
+                {% set ruta_institucional = url_for('static', filename=imagen_institucional or 'img/logo/logo.svg') %}
+                {% if portada_existe and plantilla.portada %}
+                <img
+                    src="{{ url_for('static', filename='plantillas/' + plantilla.portada) }}"
+                    alt="Portada de {{ plantilla.nombre }}"
+                >
+                {% else %}
+                <img
+                    src="{{ ruta_institucional }}"
+                    alt="Portada de {{ plantilla.nombre }}"
+                >
+                {% endif %}
+            </div>
+
+            <div class="compra-info">
+                <span class="detalle-categoria">{{ plantilla.categoria }}</span>
+                <h2 class="compra-nombre">{{ plantilla.nombre }}</h2>
+                <p class="compra-precio-unitario">Precio: {{ plantilla.precio | precio_cop }}</p>
+            </div>
+        </div>
+
+        <div class="compra-total">
+            <span>Total a pagar</span>
+            <strong>{{ plantilla.precio | precio_cop }}</strong>
+        </div>
+
+        <div class="compra-pasarela">
+            <h2 class="compra-pasarela__titulo">Pasarela de pagos – Modo prueba</h2>
+
+            <div class="compra-pasarela__botones">
+                <form action="{{ url_for('compras.procesar_pago', plantilla_id=plantilla.id) }}" method="POST" class="compra-form-pago">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="escenario" value="200">
+                    <button type="submit" class="detalle-boton-comprar detalle-boton-comprar--activo compra-btn">
+                        Pago exitoso (200)
+                    </button>
+                </form>
+
+                <form action="{{ url_for('compras.procesar_pago', plantilla_id=plantilla.id) }}" method="POST" class="compra-form-pago">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="escenario" value="402">
+                    <button type="submit" class="detalle-boton-regresar compra-btn">
+                        Pago rechazado (402)
+                    </button>
+                </form>
+
+                <form action="{{ url_for('compras.procesar_pago', plantilla_id=plantilla.id) }}" method="POST" class="compra-form-pago">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="escenario" value="500">
+                    <button type="submit" class="detalle-boton-regresar compra-btn">
+                        Error de servidor (500)
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="compra-cancelar">
+            <a href="{{ url_for('detalle_plantilla.ver_detalle', id=plantilla.id) }}" class="detalle-boton-regresar">
+                Cancelar
+            </a>
+        </div>
+    </section>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const formularios = document.querySelectorAll('.compra-form-pago');
+    formularios.forEach(function (form) {
+        form.addEventListener('submit', function () {
+            document.querySelectorAll('.compra-btn').forEach(function (btn) {
+                btn.disabled = true;
+            });
+        });
+    });
+});
+</script>
+{% endblock %}

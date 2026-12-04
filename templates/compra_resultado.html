@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block titulo_pestana %}
+    {% if estado_resultado == 'aprobado' %}Pago aprobado
+    {% elif estado_resultado == 'rechazado' %}Pago rechazado
+    {% else %}Error en el servidor{% endif %}
+{% endblock %}
+
+{% block estilos_adicionales %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/tienda_carrusel.css') }}">
+{% endblock %}
+
+{% block contenido %}
+<div class="tienda-contenedor compra-contenedor">
+    <section class="compra-tarjeta compra-resultado">
+        {% if estado_resultado == 'aprobado' %}
+            <h1 class="compra-titulo">Pago aprobado</h1>
+            <div class="compra-resultado__resumen">
+                <p><strong>Documento:</strong> {{ plantilla.nombre }}</p>
+                <p><strong>Valor pagado:</strong> {{ plantilla.precio | precio_cop }}</p>
+                {% if compra_id %}
+                <p><strong>Número de compra:</strong> #{{ compra_id }}</p>
+                {% endif %}
+            </div>
+            <div class="detalle-acciones detalle-acciones--centradas">
+                <a href="{{ url_for('compras.descargar', plantilla_id=plantilla_id) }}" class="detalle-boton-comprar detalle-boton-comprar--activo">
+                    Descargar
+                </a>
+                <a href="{{ url_for('inicio') }}" class="detalle-boton-regresar">
+                    Volver a la tienda
+                </a>
+            </div>
+
+        {% elif estado_resultado == 'rechazado' %}
+            <h1 class="compra-titulo">Pago rechazado</h1>
+            <div class="compra-resultado__resumen">
+                <p><strong>Documento:</strong> {{ plantilla.nombre }}</p>
+                <p><strong>Valor:</strong> {{ plantilla.precio | precio_cop }}</p>
+            </div>
+            <div class="detalle-acciones detalle-acciones--centradas">
+                <a href="{{ url_for('compras.checkout', plantilla_id=plantilla_id) }}" class="detalle-boton-comprar detalle-boton-comprar--activo">
+                    Reintentar
+                </a>
+            </div>
+
+        {% else %}
+            <h1 class="compra-titulo">Error en el servidor, intenta nuevamente</h1>
+            <div class="detalle-acciones detalle-acciones--centradas">
+                <a href="{{ url_for('compras.checkout', plantilla_id=plantilla_id) }}" class="detalle-boton-comprar detalle-boton-comprar--activo">
+                    Reintentar
+                </a>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
