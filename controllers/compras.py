@@ -182,9 +182,12 @@ def descargar(plantilla_id):
 
 @compras_bp.route('/mis-compras', methods=['GET'])
 def mis_compras():
-    """Lista las compras completadas del cliente autenticado."""
+    """Lista las compras del cliente autenticado; restringe acceso a administradores."""
     if not session.get('cliente_id'):
         return redirect(url_for('ingreso', next=url_for('compras.mis_compras')))
+
+    if session.get('rol') == 'ADMINISTRADOR':
+        abort(403)
 
     compras = listar_compras_cliente(session['cliente_id'])
     return render_template('mis_compras.html', compras=compras)

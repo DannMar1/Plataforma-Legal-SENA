@@ -85,7 +85,7 @@ def registrar_compra(cliente_id, plantilla_id, estado):
 
 
 def listar_compras_cliente(cliente_id):
-    """Lista las compras 'Completada' del cliente ordenadas de la más reciente a la más antigua."""
+    """Lista las compras ('Completada' y 'Fallida') del cliente ordenadas de la más reciente a la más antigua."""
     conexion = obtener_conexion()
     try:
         filas = conexion.execute(
@@ -94,10 +94,10 @@ def listar_compras_cliente(cliente_id):
                    p.nombre AS plantilla_nombre, p.categoria AS plantilla_categoria, p.portada AS plantilla_portada
             FROM compras c
             JOIN plantillas p ON p.id = c.plantilla_id
-            WHERE c.cliente_id = ? AND c.estado = ?
+            WHERE c.cliente_id = ? AND c.estado IN (?, ?)
             ORDER BY c.fecha_hora DESC, c.id DESC
             """,
-            (cliente_id, 'Completada'),
+            (cliente_id, 'Completada', 'Fallida'),
         ).fetchall()
         return [dict(fila) for fila in filas]
     finally:

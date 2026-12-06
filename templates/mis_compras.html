@@ -24,15 +24,24 @@
             {% for compra in compras %}
             <article class="mis-compras-item">
                 <div>
-                    <span class="detalle-categoria">{{ compra.plantilla_categoria }}</span>
+                    <div class="mis-compras-etiquetas">
+                        <span class="detalle-categoria">{{ compra.plantilla_categoria }}</span>
+                        {% if compra.estado == 'Completada' %}
+                        <span class="mis-compras-estado mis-compras-estado--aprobada">Aprobada</span>
+                        {% else %}
+                        <span class="mis-compras-estado mis-compras-estado--rechazada">Rechazada</span>
+                        {% endif %}
+                    </div>
                     <h2 class="compra-nombre">{{ compra.plantilla_nombre }}</h2>
                     <p class="compra-precio-unitario">
                         <strong>Compra #{{ compra.id }}</strong> · {{ compra.precio | precio_cop }} · {{ compra.fecha_hora }}
                     </p>
                 </div>
+                {% if compra.estado == 'Completada' %}
                 <a href="{{ url_for('compras.descargar', plantilla_id=compra.plantilla_id) }}" class="detalle-boton-comprar detalle-boton-comprar--activo">
                     Descargar
                 </a>
+                {% endif %}
             </article>
             {% endfor %}
         </div>

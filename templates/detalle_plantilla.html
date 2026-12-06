@@ -42,12 +42,14 @@
             <p class="detalle-precio">{{ plantilla.precio | precio_cop }}</p>
 
             <div class="detalle-acciones">
-                {% if not sesion_iniciada %}
-                <a href="{{ url_login }}" class="detalle-boton-comprar detalle-boton-comprar--activo">Comprar</a>
-                {% elif ya_comprada %}
-                <a href="{{ url_for('compras.descargar', plantilla_id=plantilla.id) }}" class="detalle-boton-comprar detalle-boton-comprar--activo">Descargar</a>
-                {% else %}
-                <a href="{{ url_for('compras.checkout', plantilla_id=plantilla.id) }}" class="detalle-boton-comprar detalle-boton-comprar--activo">Comprar</a>
+                {% if session.get('rol') != 'ADMINISTRADOR' %}
+                    {% if not sesion_iniciada %}
+                    <a href="{{ url_login }}" class="detalle-boton-comprar detalle-boton-comprar--activo">Comprar</a>
+                    {% elif ya_comprada %}
+                    <a href="{{ url_for('compras.descargar', plantilla_id=plantilla.id) }}" class="detalle-boton-comprar detalle-boton-comprar--activo">Descargar</a>
+                    {% else %}
+                    <a href="{{ url_for('compras.checkout', plantilla_id=plantilla.id) }}" class="detalle-boton-comprar detalle-boton-comprar--activo">Comprar</a>
+                    {% endif %}
                 {% endif %}
                 <a href="{{ url_for('inicio') }}" class="detalle-boton-regresar">Regresar</a>
             </div>
