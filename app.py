@@ -187,6 +187,16 @@ app.register_blueprint(recuperar_bp)
 from controllers.compras import compras_bp
 app.register_blueprint(compras_bp)
 
+# >>> INICIO ADENDO — Módulo Panel del Cliente (Mis compras)
+from controllers.panel_cliente import panel_cliente_bp
+app.register_blueprint(panel_cliente_bp)
+# <<< FIN ADENDO — Módulo Panel del Cliente
+
+# >>> INICIO ADENDO — Módulo Panel de Administrador (CU-05)
+from controllers.panel_administrador import panel_admin_bp
+app.register_blueprint(panel_admin_bp)
+# <<< FIN ADENDO — Módulo Panel de Administrador
+
 # >>> INICIO ADENDO — Módulo Detalle de Plantilla (Controlador)
 from controllers.detalle_plantilla import detalle_plantilla_bp
 app.register_blueprint(detalle_plantilla_bp)

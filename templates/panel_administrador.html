@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block titulo_pestana %} Panel de administrador {% endblock %}
+
+{% block estilos_adicionales %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/registro.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/catalogo.css') }}">
+{% endblock %}
+
+{% block contenido %}
+<section class="contenedor-catalogo panel-admin-seccion" aria-labelledby="titulo-panel-admin">
+    <div class="barra-titulo-catalogo panel-admin-cabecera">
+        <div class="panel-admin-cabecera__izq">
+            <h1 id="titulo-panel-admin" class="titulo-catalogo">Panel de administrador</h1>
+            {% if session.get('cliente_nombre') %}
+            <span class="panel-admin-bienvenida">¡Bienvenido, {{ session.get('cliente_nombre') }}!</span>
+            {% endif %}
+        </div>
+        <a href="{{ url_for('panel_admin.generar_informe', q=q, estado=estado) }}" class="boton-secundario">Generar informe</a>
+    </div>
+
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+        {% if mensajes %}
+            {% for categoria, mensaje in mensajes %}
+                <div class="{% if categoria == 'exito' %}mensaje-exito{% else %}mensaje-excepcion{% endif %}">{{ mensaje }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% if error_modulo %}
+        <div class="error-servidor">{{ error_modulo }}</div>
+    {% else %}
+        <div class="panel-admin-resumen">
+            <article class="panel-admin-tarjeta">
+                <span class="panel-admin-tarjeta__etiqueta">Total recaudado</span>
+                <strong class="panel-admin-tarjeta__valor">{{ resumen.total_recaudado_texto }}</strong>
+            </article>
+            <article class="panel-admin-tarjeta">
+                <span class="panel-admin-tarjeta__etiqueta">Compras aprobadas</span>
+                <strong class="panel-admin-tarjeta__valor">{{ resumen.aprobadas }}</strong>
+            </article>
+            <article class="panel-admin-tarjeta">
+                <span class="panel-admin-tarjeta__etiqueta">No aprobadas / Error</span>
+                <strong class="panel-admin-tarjeta__valor">{{ resumen.no_aprobadas }}</strong>
+            </article>
+        </div>
+
+        <div class="panel-admin-contenido">
+            <aside class="panel-admin-sidebar">
+                <h2 class="panel-admin-sidebar__titulo">Filtros de búsqueda</h2>
+                <form action="{{ url_for('panel_admin.panel') }}" method="GET" class="panel-admin-filtros">
+                    <div class="panel-admin-campo">
+                        <label for="filtro-q" class="etiqueta-campo panel-admin-sr">Buscar (cliente o plantilla)</label>
+                        <input type="text" id="filtro-q" name="q" value="{{ q }}" placeholder="Buscar (cliente o plantilla)" class="input-campo">
+                    </div>
+
+                    <div class="panel-admin-campo">
+                        <label for="filtro-estado" class="etiqueta-campo">Estado</label>
+                        <select id="filtro-estado" name="estado" class="input-campo">
+                            <option value="Todos" {% if estado == 'Todos' %}selected{% endif %}>Todos</option>
+                            <option value="APROBADA" {% if estado == 'APROBADA' %}selected{% endif %}>APROBADA</option>
+                            <option value="NO_APROBADA" {% if estado == 'NO_APROBADA' %}selected{% endif %}>NO APROBADA</option>
+                            <option value="ERROR_SERVIDOR" {% if estado == 'ERROR_SERVIDOR' %}selected{% endif %}>ERROR DE SERVIDOR</option>
+                        </select>
+                    </div>
+
+                    <div class="panel-admin-filtros__acciones">
+                        <button type="submit" class="boton-primario panel-admin-btn">Filtrar</button>
+                        <a href="{{ url_for('panel_admin.panel') }}" class="boton-secundario panel-admin-btn">Limpiar filtros</a>
+                    </div>
+                </form>
+            </aside>
+
+            <div class="panel-admin-principal">
+                {% if error_consulta %}
+                    <div class="error-servidor">{{ error_consulta }}</div>
+                {% elif resumen.total_registros == 0 %}
+                    <p class="mensaje-vacio">Aún no se registran compras en la plataforma</p>
+                {% elif not compras %}
+                    <p class="mensaje-vacio">No se encontraron compras con los filtros seleccionados</p>
+                {% else %}
+                    <div class="caja-tabla panel-admin-tabla">
+                        <table class="tabla-catalogo panel-admin-tabla__elemento">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Código de transacción</th>
+                                    <th scope="col">Fecha y hora</th>
+                                    <th scope="col">Cliente</th>
+                                    <th scope="col">Correo</th>
+                                    <th scope="col">Plantilla adquirida</th>
+                                    <th scope="col">Monto</th>
+                                    <th scope="col">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for fila in compras %}
+                                <tr>
+                                    <td data-label="Código de transacción">{{ fila.id }}</td>
+                                    <td data-label="Fecha y hora">{{ fila.fecha_texto }}</td>
+                                    <td data-label="Cliente">{{ fila.cliente }}</td>
+                                    <td data-label="Correo">{{ fila.correo }}</td>
+                                    <td data-label="Plantilla adquirida">{{ fila.plantilla }}</td>
+                                    <td data-label="Monto" class="celda-precio">{{ fila.monto_texto }}</td>
+                                    <td data-label="Estado">
+                                        <span class="indicador-estado {% if fila.estado_codigo == 'APROBADA' %}indicador-activo{% elif fila.estado_codigo == 'ERROR_SERVIDOR' %}panel-admin-estado--error{% else %}panel-admin-estado--rechazada{% endif %}">
+                                            {{ fila.estado_texto }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

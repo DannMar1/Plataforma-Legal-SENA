@@ -138,6 +138,9 @@ def procesar_pago(plantilla_id):
             plantilla_id=plantilla_id,
         )
 
+    if escenario == '500':
+        registrar_compra(cliente_id, plantilla_id, 'ERROR_SERVIDOR')
+
     return render_template(
         'compra_resultado.html',
         estado_resultado='error',
@@ -165,29 +168,16 @@ def descargar(plantilla_id):
 
     if not fila or not fila['archivo_word']:
         flash('Documento no disponible, intenta nuevamente', 'excepcion')
-        return redirect(url_for('compras.mis_compras'))
+        return redirect(url_for('panel_cliente.mis_compras'))
 
     nombre_archivo = os.path.basename(str(fila['archivo_word']).strip())
     ruta_word = os.path.join(RUTA_WORD_PRIVADA, nombre_archivo)
     if not os.path.isfile(ruta_word):
         flash('Documento no disponible, intenta nuevamente', 'excepcion')
-        return redirect(url_for('compras.mis_compras'))
+        return redirect(url_for('panel_cliente.mis_compras'))
 
     return send_file(
         ruta_word,
         as_attachment=True,
         download_name=f"{fila['nombre']}.docx",
     )
-
-
-@compras_bp.route('/mis-compras', methods=['GET'])
-def mis_compras():
-    """Lista las compras del cliente autenticado; restringe acceso a administradores."""
-    if not session.get('cliente_id'):
-        return redirect(url_for('ingreso', next=url_for('compras.mis_compras')))
-
-    if session.get('rol') == 'ADMINISTRADOR':
-        abort(403)
-
-    compras = listar_compras_cliente(session['cliente_id'])
-    return render_template('mis_compras.html', compras=compras)

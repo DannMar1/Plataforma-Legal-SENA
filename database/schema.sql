@@ -512,7 +512,19 @@ CREATE TABLE IF NOT EXISTS compras (
     plantilla_id INTEGER NOT NULL,
     precio INTEGER NOT NULL CHECK (precio >= 0),
     fecha_hora TEXT NOT NULL DEFAULT (datetime('now')),
-    estado TEXT NOT NULL CHECK (estado IN ('Completada', 'Fallida')),
+    estado TEXT NOT NULL CHECK (estado IN ('Completada', 'Fallida', 'ERROR_SERVIDOR')),
+    FOREIGN KEY (cliente_id) REFERENCES usuarios (id),
+    FOREIGN KEY (plantilla_id) REFERENCES plantillas (id)
+);
+
+-- RN10: Valoraciones de plantillas adquiridas (1 a 5 estrellas)
+CREATE TABLE IF NOT EXISTS valoraciones (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    cliente_id INTEGER NOT NULL,
+    plantilla_id INTEGER NOT NULL,
+    puntaje INTEGER NOT NULL CHECK (puntaje BETWEEN 1 AND 5),
+    fecha_actualizacion TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE (cliente_id, plantilla_id),
     FOREIGN KEY (cliente_id) REFERENCES usuarios (id),
     FOREIGN KEY (plantilla_id) REFERENCES plantillas (id)
 );

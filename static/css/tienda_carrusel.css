@@ -969,3 +969,86 @@
     background-color: #FDECEA;
     color: #D32F2F;
 }
+
+/* Filtros, alertas y valoración en Mis compras (panel-cliente) */
+.mis-compras-filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+}
+
+.mis-compras-tab {
+    padding: 0.45rem 1rem;
+    border-radius: var(--tienda-radio-pildora);
+    border: 1px solid var(--tienda-borde);
+    background-color: var(--tienda-blanco);
+    color: var(--tienda-texto-sec);
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.mis-compras-tab--activa {
+    background-color: var(--tienda-azul);
+    border-color: var(--tienda-azul);
+    color: var(--tienda-blanco);
+}
+
+.mis-compras-alerta {
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    margin: 0 0 1rem;
+}
+
+.mis-compras-alerta--exito {
+    background-color: #E8F5E9;
+    color: #2E7D32;
+}
+
+.mis-compras-alerta--error {
+    background-color: #FDECEA;
+    color: #D32F2F;
+}
+
+.mis-compras-item__info {
+    min-width: 0;
+}
+
+.mis-compras-item__acciones {
+    flex-shrink: 0;
+}
+
+.mis-compras-valoracion {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.mis-compras-valoracion__etiqueta {
+    font-size: 0.85rem;
+    color: var(--tienda-texto-sec);
+}
+
+.mis-compras-estrellas {
+    display: inline-flex;
+    gap: 0.15rem;
+}
+
+.mis-compras-estrella {
+    background: none;
+    border: none;
+    padding: 0.1rem 0.2rem;
+    font-size: 1.25rem;
+    line-height: 1;
+    color: var(--tienda-borde);
+    cursor: pointer;
+}
+
+.mis-compras-estrella--activa,
+.mis-compras-estrella:hover {
+    color: #D97706;
+}

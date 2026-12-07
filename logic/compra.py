@@ -9,7 +9,7 @@ import sqlite3
 
 from database.conexion import obtener_conexion
 
-ESTADOS_COMPRA_VALIDOS = ('Completada', 'Fallida')
+ESTADOS_COMPRA_VALIDOS = ('Completada', 'Fallida', 'ERROR_SERVIDOR')
 
 
 def plantilla_comprada_por(cliente_id, plantilla_id):

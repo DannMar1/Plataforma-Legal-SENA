@@ -289,10 +289,11 @@
                         {% if session.get('rol') == 'ADMINISTRADOR' %}
                         <a href="{{ url_for('catalogo.listado') }}" class="enlace-menu-desplegable">Gestionar
                             catálogo</a>
+                        <a href="{{ url_for('panel_admin.panel') }}" class="enlace-menu-desplegable">Panel de administrador</a>
                         {% endif %}
 
                         {% if session.get('rol') != 'ADMINISTRADOR' %}
-                        <a href="{{ url_for('compras.mis_compras') }}" class="enlace-menu-desplegable">Mis compras</a>
+                        <a href="{{ url_for('panel_cliente.mis_compras') }}" class="enlace-menu-desplegable">Mis compras</a>
                         {% endif %}
 
                         <!-- Ruta final — se conecta a /cerrar-sesion en la guía de la Capa Controlador -->
@@ -398,10 +399,12 @@
                 {% if session.get('rol') == 'ADMINISTRADOR' %}
                     <a href="{{ url_for('catalogo.listado') }}"
                         class="menu-movil__enlace {% if request.endpoint == 'catalogo.listado' %}activo{% endif %}">Gestionar catálogo</a>
+                    <a href="{{ url_for('panel_admin.panel') }}"
+                        class="menu-movil__enlace {% if request.endpoint == 'panel_admin.panel' %}activo{% endif %}">Panel de administrador</a>
                 {% endif %}
                 {% if session.get('rol') != 'ADMINISTRADOR' %}
-                <a href="{{ url_for('compras.mis_compras') }}"
-                    class="menu-movil__enlace {% if request.endpoint == 'compras.mis_compras' %}activo{% endif %}">Mis compras</a>
+                <a href="{{ url_for('panel_cliente.mis_compras') }}"
+                    class="menu-movil__enlace {% if request.endpoint == 'panel_cliente.mis_compras' %}activo{% endif %}">Mis compras</a>
                 {% endif %}
                 <a href="{{ url_for('cerrar_sesion') }}" class="menu-movil__enlace menu-movil__enlace--cerrar">Cerrar sesión</a>
             {% else %}

@@ -1588,3 +1588,190 @@
         width: 100%;
     }
 }
+
+
+/* ======================================================== */
+/* BLOQUE MÍNIMO: Panel de Administrador (CU-05)            */
+/* ======================================================== */
+.panel-admin-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.panel-admin-cabecera__izq {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+}
+
+.panel-admin-bienvenida {
+    display: inline-block;
+    background-color: #E8F5E9;
+    color: #2E7D32;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 0.35rem 0.9rem;
+    border-radius: 9999px;
+}
+
+.panel-admin-resumen {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.panel-admin-tarjeta {
+    background-color: #FFFFFF;
+    border: 1px solid #E5E5E5;
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.panel-admin-tarjeta__etiqueta {
+    font-size: 0.9rem;
+    color: #666666;
+}
+
+.panel-admin-tarjeta__valor {
+    font-size: 1.6rem;
+    color: #1F4E79;
+}
+
+.panel-admin-contenido {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.panel-admin-sidebar {
+    background-color: #FFFFFF;
+    border: 1px solid #E5E5E5;
+    border-radius: 12px;
+    padding: 1.25rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.panel-admin-sidebar__titulo {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #333333;
+    margin: 0 0 1rem;
+}
+
+.panel-admin-filtros {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.panel-admin-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.panel-admin-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+}
+
+.panel-admin-filtros__acciones {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-top: 0.25rem;
+}
+
+.panel-admin-btn {
+    width: 100%;
+    text-align: center;
+}
+
+.panel-admin-principal {
+    min-width: 0;
+}
+
+.panel-admin-tabla {
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    overflow-x: auto;
+}
+
+.panel-admin-tabla__elemento {
+    table-layout: auto;
+    width: 100%;
+}
+
+.panel-admin-tabla__elemento th {
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    line-height: 1.25;
+}
+
+.panel-admin-tabla__elemento td {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.panel-admin-tabla__elemento .celda-precio,
+.panel-admin-tabla__elemento .indicador-estado {
+    white-space: nowrap;
+}
+
+.panel-admin-tabla__elemento thead th {
+    background-color: #E8EEF4;
+    color: #333333;
+}
+
+.panel-admin-estado--rechazada {
+    background-color: #FDECEA;
+    color: #D32F2F;
+}
+
+.panel-admin-estado--rechazada::before {
+    content: "● ";
+    color: #D32F2F;
+}
+
+.panel-admin-estado--error {
+    background-color: #FFF3E0;
+    color: #E65100;
+}
+
+.panel-admin-estado--error::before {
+    content: "● ";
+    color: #E65100;
+}
+
+@media (max-width: 768px) {
+    .panel-admin-resumen {
+        grid-template-columns: 1fr;
+    }
+
+    .panel-admin-contenido {
+        grid-template-columns: 1fr;
+    }
+
+    .panel-admin-tabla {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .panel-admin-tabla .tabla-catalogo {
+        min-width: 640px;
+    }
+}

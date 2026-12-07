@@ -14,41 +14,62 @@
         {% with mensajes = get_flashed_messages(with_categories=true) %}
             {% if mensajes %}
                 {% for categoria, mensaje in mensajes %}
-                <p class="compra-precio-unitario">{{ mensaje }}</p>
+                <p class="mis-compras-alerta {% if categoria == 'exito' %}mis-compras-alerta--exito{% else %}mis-compras-alerta--error{% endif %}">{{ mensaje }}</p>
                 {% endfor %}
             {% endif %}
         {% endwith %}
 
-        {% if compras %}
+        {# RN05: Pestañas de filtro rápido #}
+        <nav class="mis-compras-filtros" aria-label="Filtrar historial de compras">
+            <a href="{{ url_for('panel_cliente.mis_compras', filtro='todas') }}"
+               class="mis-compras-tab {% if filtro_actual == 'todas' %}mis-compras-tab--activa{% endif %}">Todas</a>
+            <a href="{{ url_for('panel_cliente.mis_compras', filtro='aprobadas') }}"
+               class="mis-compras-tab {% if filtro_actual == 'aprobadas' %}mis-compras-tab--activa{% endif %}">Aprobadas</a>
+            <a href="{{ url_for('panel_cliente.mis_compras', filtro='no_aprobadas') }}"
+               class="mis-compras-tab {% if filtro_actual == 'no_aprobadas' %}mis-compras-tab--activa{% endif %}">No aprobadas / Error</a>
+        </nav>
+
+        {% if error_bd %}
+        <p class="mis-compras-alerta mis-compras-alerta--error">{{ error_bd }}</p>
+        {% elif compras %}
         <div class="mis-compras-lista">
             {% for compra in compras %}
             <article class="mis-compras-item">
-                <div>
+                <div class="mis-compras-item__info">
                     <div class="mis-compras-etiquetas">
                         <span class="detalle-categoria">{{ compra.plantilla_categoria }}</span>
-                        {% if compra.estado == 'Completada' %}
-                        <span class="mis-compras-estado mis-compras-estado--aprobada">Aprobada</span>
+                        {% if compra.estado_oficial == 'APROBADA' %}
+                        <span class="mis-compras-estado mis-compras-estado--aprobada">APROBADA</span>
                         {% else %}
-                        <span class="mis-compras-estado mis-compras-estado--rechazada">Rechazada</span>
+                        <span class="mis-compras-estado mis-compras-estado--rechazada">NO APROBADA</span>
                         {% endif %}
                     </div>
                     <h2 class="compra-nombre">{{ compra.plantilla_nombre }}</h2>
                     <p class="compra-precio-unitario">
-                        <strong>Compra #{{ compra.id }}</strong> · {{ compra.precio | precio_cop }} · {{ compra.fecha_hora }}
+                        {{ compra.precio | precio_cop }} · {{ compra.fecha_hora }}
                     </p>
                 </div>
-                {% if compra.estado == 'Completada' %}
-                <a href="{{ url_for('compras.descargar', plantilla_id=compra.plantilla_id) }}" class="detalle-boton-comprar detalle-boton-comprar--activo">
-                    Descargar
-                </a>
-                {% endif %}
+
+                <div class="mis-compras-item__acciones">
+                    {% if compra.estado_oficial == 'APROBADA' %}
+                    {# RN06: Descarga ilimitada desde almacenamiento privado #}
+                    <a href="{{ url_for('panel_cliente.descargar_compra', id_compra=compra.id) }}" class="detalle-boton-comprar detalle-boton-comprar--activo">
+                        Descargar
+                    </a>
+                    {% elif compra.puede_reintentar %}
+                    {# RN08: Reintentar compra delegando en CU-06 solo si no tiene compra aprobada #}
+                    <a href="{{ url_for('compras.checkout', plantilla_id=compra.plantilla_id) }}" class="detalle-boton-regresar">
+                        Reintentar
+                    </a>
+                    {% endif %}
+                </div>
             </article>
             {% endfor %}
         </div>
         {% else %}
-        <p class="tienda-sin-resultados">Aún no has realizado compras.</p>
+        <p class="tienda-sin-resultados">Aún no registras compras en esta categoría.</p>
         <div class="detalle-acciones detalle-acciones--centradas">
-            <a href="{{ url_for('inicio') }}" class="detalle-boton-regresar">Volver a la tienda</a>
+            <a href="{{ url_for('inicio') }}" class="detalle-boton-regresar">Explorar catálogo</a>
         </div>
         {% endif %}
     </section>
